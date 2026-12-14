@@ -1,0 +1,180 @@
+\begin{thebibliography}{22}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Kolias et~al.(2013)Kolias, Kirkpatrick, and Hutchinson]{kolias2013}
+Angelos~G. Kolias, Peter~J. Kirkpatrick, and Peter~J. Hutchinson.
+\newblock Decompressive craniectomy: past, present and future.
+\newblock \emph{Nature Reviews Neurology}, 9\penalty0 (7):\penalty0 405--415,
+  2013.
+\newblock \doi{10.1038/nrneurol.2013.106}.
+
+\bibitem[Kubon et~al.(2024)Kubon, Lawson~McLean, Eckardt, Neumeister, Dinc,
+  Senft, and Schwarz]{kubon2024}
+Sophie Kubon, Aaron Lawson~McLean, Nicklas Eckardt, Anne Neumeister, Nazife
+  Dinc, Christian Senft, and Falko Schwarz.
+\newblock Early detection of aseptic bone necrosis post-cranioplasty: A
+  retrospective {CT} analysis using {H}ounsfield units.
+\newblock \emph{Journal of Cranio-Maxillo-Facial Surgery}, 52:\penalty0
+  484--490, 2024.
+\newblock \doi{10.1016/j.jcms.2024.02.001}.
+
+\bibitem[Li et~al.(2021)Li, Pimentel, Szengel, Ehlke, Lamecker, Zachow, others,
+  and Egger]{li2021autoimplant}
+Jianning Li, Pedro Pimentel, Angelika Szengel, Moritz Ehlke, Hans Lamecker,
+  Stefan Zachow, others, and Jan Egger.
+\newblock {AutoImplant} 2020 -- first {MICCAI} challenge on automatic cranial
+  implant design.
+\newblock \emph{IEEE Transactions on Medical Imaging}, 40\penalty0
+  (9):\penalty0 2329--2342, 2021.
+\newblock \doi{10.1109/TMI.2021.3077047}.
+
+\bibitem[Kodym et~al.(2021)]{kodym2021skullbreak}
+Old{\v{r}}ich Kodym et~al.
+\newblock {SkullBreak} / {SkullFix} -- dataset for automatic cranial implant
+  design and a benchmark for volumetric shape learning tasks.
+\newblock \emph{Data in Brief}, 35:\penalty0 106902, 2021.
+\newblock \doi{10.1016/j.dib.2021.106902}.
+
+\bibitem[Li et~al.(2020)Li, Pepe, Gsaxner, von Campe, and
+  Egger]{li2020baseline}
+Jianning Li, Antonio Pepe, Christina Gsaxner, Gord von Campe, and Jan Egger.
+\newblock A baseline approach for {AutoImplant}: the {MICCAI} 2020 cranial
+  implant design challenge, 2020.
+
+\bibitem[Wodzinski et~al.(2022)Wodzinski, Daniol, Socha, Hemmerling, Stanuch,
+  and Skalski]{wodzinski2022}
+Marek Wodzinski, Mateusz Daniol, Miroslaw Socha, Daria Hemmerling, Maciej
+  Stanuch, and Andrzej Skalski.
+\newblock Deep learning-based framework for automatic cranial defect
+  reconstruction and implant modeling, 2022.
+
+\bibitem[Chen et~al.(2017)Chen, Xu, Li, and Egger]{chen2017mirror}
+Xiaojun Chen, Lu~Xu, Xing Li, and Jan Egger.
+\newblock Computer-aided implant design for the restoration of cranial defects.
+\newblock \emph{Scientific Reports}, 7:\penalty0 4199, 2017.
+\newblock \doi{10.1038/s41598-017-04454-6}.
+
+\bibitem[Fuessinger et~al.(2018)]{fuessinger2018ssm}
+Marc~Anton Fuessinger et~al.
+\newblock Planning of skull reconstruction based on a statistical shape model
+  combined with geometric morphometrics.
+\newblock \emph{International Journal of Computer Assisted Radiology and
+  Surgery}, 13\penalty0 (4):\penalty0 519--529, 2018.
+\newblock \doi{10.1007/s11548-017-1674-6}.
+
+\bibitem[Li et~al.(2022)]{li2022ssm}
+Jianning Li et~al.
+\newblock Back to the roots: Reconstructing large and complex cranial defects
+  using an image-based statistical shape model, 2022.
+
+\bibitem[Maurer et~al.(2003)Maurer, Qi, and Raghavan]{maurer2003edt}
+Calvin~R. Maurer, Rensheng Qi, and Vijay Raghavan.
+\newblock A linear time algorithm for computing exact {E}uclidean distance
+  transforms of binary images in arbitrary dimensions.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine
+  Intelligence}, 25\penalty0 (2):\penalty0 265--270, 2003.
+\newblock \doi{10.1109/TPAMI.2003.1177156}.
+
+\bibitem[Fedorov et~al.(2012)Fedorov, Beichel, Kalpathy-Cramer, Finet,
+  Fillion-Robin, Pujol, others, and Kikinis]{fedorov2012slicer}
+Andriy Fedorov, Reinhard Beichel, Jayashree Kalpathy-Cramer, Julien Finet,
+  Jean-Christophe Fillion-Robin, Sonia Pujol, others, and Ron Kikinis.
+\newblock {3D Slicer} as an image computing platform for the {Quantitative
+  Imaging Network}.
+\newblock \emph{Magnetic Resonance Imaging}, 30\penalty0 (9):\penalty0
+  1323--1341, 2012.
+\newblock \doi{10.1016/j.mri.2012.05.001}.
+
+\bibitem[Avants et~al.(2008)Avants, Epstein, Grossman, and Gee]{avants2008syn}
+Brian~B. Avants, Charles~L. Epstein, Murray Grossman, and James~C. Gee.
+\newblock Symmetric diffeomorphic image registration with cross-correlation:
+  evaluating automated labeling of elderly and neurodegenerative brain.
+\newblock \emph{Medical Image Analysis}, 12\penalty0 (1):\penalty0 26--41,
+  2008.
+\newblock \doi{10.1016/j.media.2007.06.004}.
+
+\bibitem[Mattes et~al.(2003)Mattes, Haynor, Vesselle, Lewellen, and
+  Eubank]{mattes2003}
+David Mattes, David~R. Haynor, Hubert Vesselle, Thomas~K. Lewellen, and William
+  Eubank.
+\newblock {PET-CT} image registration in the chest using free-form
+  deformations.
+\newblock \emph{IEEE Transactions on Medical Imaging}, 22\penalty0
+  (1):\penalty0 120--128, 2003.
+\newblock \doi{10.1109/TMI.2003.809072}.
+
+\bibitem[Avants et~al.(2011)Avants, Tustison, Song, Cook, Klein, and
+  Gee]{avants2011ants}
+Brian~B. Avants, Nicholas~J. Tustison, Gang Song, Philip~A. Cook, Arno Klein,
+  and James~C. Gee.
+\newblock A reproducible evaluation of {ANTs} similarity metric performance in
+  brain image registration.
+\newblock \emph{NeuroImage}, 54\penalty0 (3):\penalty0 2033--2044, 2011.
+\newblock \doi{10.1016/j.neuroimage.2010.09.025}.
+
+\bibitem[Lorensen and Cline(1987)]{lorensen1987}
+William~E. Lorensen and Harvey~E. Cline.
+\newblock Marching cubes: A high resolution {3D} surface construction
+  algorithm.
+\newblock \emph{ACM SIGGRAPH Computer Graphics}, 21\penalty0 (4):\penalty0
+  163--169, 1987.
+\newblock \doi{10.1145/37402.37422}.
+
+\bibitem[Taubin(1995)]{taubin1995}
+Gabriel Taubin.
+\newblock A signal processing approach to fair surface design.
+\newblock In \emph{Proceedings of the 22nd Annual Conference on Computer
+  Graphics and Interactive Techniques (SIGGRAPH)}, pages 351--358, 1995.
+\newblock \doi{10.1145/218380.218473}.
+
+\bibitem[Dice(1945)]{dice1945}
+Lee~R. Dice.
+\newblock Measures of the amount of ecologic association between species.
+\newblock \emph{Ecology}, 26\penalty0 (3):\penalty0 297--302, 1945.
+\newblock \doi{10.2307/1932409}.
+
+\bibitem[Taha and Hanbury(2015)]{taha2015metrics}
+Abdel~Aziz Taha and Allan Hanbury.
+\newblock Metrics for evaluating {3D} medical image segmentation: analysis,
+  selection, and tool.
+\newblock \emph{BMC Medical Imaging}, 15:\penalty0 29, 2015.
+\newblock \doi{10.1186/s12880-015-0068-x}.
+
+\bibitem[Lowekamp et~al.(2013)Lowekamp, Chen, Ib{\'a}{\~n}ez, and
+  Blezek]{lowekamp2013simpleitk}
+Bradley~C. Lowekamp, David~T. Chen, Luis Ib{\'a}{\~n}ez, and Daniel Blezek.
+\newblock The design of {SimpleITK}.
+\newblock \emph{Frontiers in Neuroinformatics}, 7:\penalty0 45, 2013.
+\newblock \doi{10.3389/fninf.2013.00045}.
+
+\bibitem[Virtanen et~al.(2020)Virtanen, Gommers, Oliphant,
+  et~al.]{virtanen2020scipy}
+Pauli Virtanen, Ralf Gommers, Travis~E. Oliphant, et~al.
+\newblock {SciPy} 1.0: fundamental algorithms for scientific computing in
+  {Python}.
+\newblock \emph{Nature Methods}, 17:\penalty0 261--272, 2020.
+\newblock \doi{10.1038/s41592-019-0686-2}.
+
+\bibitem[van~der Walt et~al.(2014)van~der Walt, Sch{\"o}nberger,
+  Nunez-Iglesias, Boulogne, Warner, Yager, Gouillart, and
+  Yu]{vanderwalt2014skimage}
+St{\'e}fan van~der Walt, Johannes~L. Sch{\"o}nberger, Juan Nunez-Iglesias,
+  Fran{\c{c}}ois Boulogne, Joshua~D. Warner, Neil Yager, Emmanuelle Gouillart,
+  and Tony Yu.
+\newblock scikit-image: image processing in {Python}.
+\newblock \emph{PeerJ}, 2:\penalty0 e453, 2014.
+\newblock \doi{10.7717/peerj.453}.
+
+\bibitem[Sullivan and Kaszynski(2019)]{sullivan2019pyvista}
+C.~Bane Sullivan and Alexander~A. Kaszynski.
+\newblock {PyVista}: {3D} plotting and mesh analysis through a streamlined
+  interface for the {Visualization Toolkit (VTK)}.
+\newblock \emph{Journal of Open Source Software}, 4\penalty0 (37):\penalty0
+  1450, 2019.
+\newblock \doi{10.21105/joss.01450}.
+
+\end{thebibliography}

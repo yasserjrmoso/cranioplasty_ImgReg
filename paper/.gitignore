@@ -1,0 +1,9 @@
+*.aux
+*.log
+*.out
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+build/
+arxiv_submission.tar.gz

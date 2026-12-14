@@ -38,6 +38,7 @@ from skullrecon.config import load_config  # noqa: E402
 
 log = logging.getLogger("explain")
 OUT = os.path.join(ROOT, "docs", "figures", "explainer")
+PAPER = False          # --paper: no figure-level titles (captions carry them), no GIFs
 INK, INK2 = "#191919", "#666666"
 RED, YELLOW, GREEN, MAGENTA, ORANGE, BLUE = "#ec4647", "#f2c300", "#22c55e", "#e040fb", "#f47230", "#257de0"
 
@@ -93,6 +94,13 @@ def title(ax, t, sub=None):
 
 
 def save(fig, name, dpi=110):
+    if PAPER:
+        if fig._suptitle is not None:
+            fig._suptitle.set_visible(False)
+        for ax in fig.axes:
+            if ax.get_title(loc="left").startswith("Step"):
+                ax.set_title("", loc="left")
+        dpi = max(dpi, 200)
     p = os.path.join(OUT, name)
     fig.savefig(p, dpi=dpi, facecolor="white", bbox_inches="tight")
     plt.close(fig)
@@ -256,6 +264,13 @@ def fig_registration(a):
     plt.close(fig)
     write_gif(os.path.join(OUT, "02_registration.gif"), images, durations)
 
+    fig_registration_stills(a, stills)
+
+
+def fig_registration_stills(a, stills):
+    pre = a["pre_bone"]
+    c = np.round(np.median(np.argwhere(a["truth"]), 0)).astype(int)
+    k = int(D.CENTRE[2] - 4)
     fig, axs = plt.subplots(2, 4, figsize=(18, 9.2))
     for i, (reg, label, score) in enumerate(stills):
         axs[0, i].imshow(two_tone(cor(pre, c[1]), cor(reg, c[1])), origin="lower", interpolation="nearest")
@@ -417,12 +432,13 @@ def gif_3d(a, cfg):
     p.reset_camera()
     p.camera.zoom(1.25)
     frames = []
-    for _ in range(60):
+    for _ in range(0 if PAPER else 60):
         p.camera.Azimuth(6.0)                               # VTK call: rotate relative to current view
         p.render()
         frames.append(p.screenshot(return_img=True))
     p.close()
-    write_gif(os.path.join(OUT, "06_skull_3d.gif"), frames, [80] * len(frames))
+    if frames:
+        write_gif(os.path.join(OUT, "06_skull_3d.gif"), frames, [80] * len(frames))
     return skull, imp
 
 
@@ -464,6 +480,13 @@ def fig_overview(a, skull, imp, frames_still):
 
 
 def main():
+    global OUT, PAPER
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", default=OUT, help="output folder (default docs/figures/explainer)")
+    ap.add_argument("--paper", action="store_true", help="no figure titles, no GIFs, 200 dpi (for the paper)")
+    args = ap.parse_args()
+    OUT, PAPER = os.path.abspath(args.out), args.paper
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     os.makedirs(OUT, exist_ok=True)
     cfg = load_config()
@@ -473,7 +496,11 @@ def main():
                  ablation=False, make_meshes=False)
     fig_segmentation(a, cfg)
     fig_rotation_search(a, cfg)
-    fig_registration(a)
+    if PAPER:
+        _, stills, _ = registration_frames(a, n=1)
+        fig_registration_stills(a, stills)
+    else:
+        fig_registration(a)
     fig_defect(a, cfg)
     fig_implant(a, cfg)
     fig_mirror(a, cfg)

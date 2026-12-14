@@ -1,0 +1,669 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+\newcommand{\dil}{\delta}
+\newcommand{\ero}{\varepsilon}
+\newcommand{\mm}{\,\mathrm{mm}}
+\newcommand{\cmc}{\,\mathrm{cm}^3}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+% ---------------------------------------------------------------------------
+% Before submitting: check the author block and the ethics statement below.
+% ---------------------------------------------------------------------------
+\title{Registration-Based Detection of Craniectomy Defects and\\
+Patient-Specific Cranioplasty Implant Design from\\ Pre- and Post-operative CT}
+
+\author{%
+  Mouhammed Soliman$^{1,*}$ \quad Oguzhan K\"urt\"ul$^{2}$ \quad Paul Naser$^{3}$\\
+  Klaus Maier-Hein$^{4}$ \quad Maximilian Fischer$^{4}$\\[4pt]
+  {\small $^{1}$Saarland University, Saarbr\"ucken, Germany}\\
+  {\small $^{2}$Heidelberg University, Heidelberg, Germany}\\
+  {\small $^{3}$Department of Neurosurgery, Heidelberg University Hospital, Heidelberg, Germany}\\
+  {\small $^{4}$Division of Medical Image Computing, German Cancer Research Center (DKFZ),}\\
+  {\small Heidelberg, Germany}\\[6pt]
+  {\footnotesize $^{*}$Corresponding author: M.~Soliman, \texttt{moso00001@stud.uni-saarland.de}}\\
+  {\footnotesize O.~K\"urt\"ul, \texttt{oguzhan.kuertuel@stud.uni-heidelberg.de}}\\
+  {\footnotesize K.~Maier-Hein, \texttt{k.maier-hein@dkfz-heidelberg.de}}\\
+  {\footnotesize M.~Fischer, \texttt{maximilian.fischer@dkfz-heidelberg.de}}
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+After a decompressive craniectomy the missing piece of skull must eventually be replaced, either
+by the patient's own stored bone flap or by a patient-specific implant. Both routes need an
+accurate three-dimensional description of the defect. Designing the implant depends on it, and
+so does assessing the bone flap over its whole volume rather than at a few hand-picked
+points. Many patients already have a computed tomography (CT) scan from before surgery, in which
+the skull is intact. We present a fully automatic pipeline that compares this pre-operative scan
+with the post-operative scan to recover the removed bone, and converts it into a manufacturable
+implant. The pipeline (i) corrects gantry tilt and removes the scanner headrest, (ii) aligns the
+two scans with a rigid registration that is initialised by a global rotation search and refined
+with the defect masked out, (iii) extracts the defect by morphologically cleaned subtraction, and
+(iv) applies implant design rules (edge clearance, single piece, minimum thickness) before
+exporting a watertight surface mesh in scanner coordinates. A symmetry-based reconstruction that
+needs only the post-operative scan serves as a cross-check and as a fallback. On a synthetic head
+phantom with known ground truth and seven simulated head motions of $5$--$30^\circ$, the defect was
+recovered with a Dice coefficient of $0.991$ in every case, a registration error of at most
+$0.2\mm$, and a 95th-percentile Hausdorff distance equal to the $1\mm$ grid resolution. Baselines
+without registration or without head masking reached $0.34$ and $0.74$. On a clinical
+pre-/post-operative CT pair with a $29.8^\circ$ head rotation, intact-bone overlap after
+registration was $0.966$ (95th-percentile surface distance $0.5\mm$). The pipeline produced a
+single $71.8\cmc$ defect and a watertight $68.7\cmc$ implant, whereas an earlier deformable
+approach had produced a $130.8\cmc$ defect contaminated by artefacts. Code and the synthetic
+benchmark are publicly available.
+\end{abstract}
+
+{\raggedright\noindent\textbf{Keywords:} cranioplasty, craniectomy, image registration, computed tomography,
+patient-specific implant, defect reconstruction, bone flap\par}
+
+% ===========================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Decompressive craniectomy removes part of the skull to relieve raised intracranial pressure after
+traumatic brain injury, malignant ischaemic stroke or haemorrhage~\cite{kolias2013}. Once the
+swelling has resolved, the skull is closed again in a cranioplasty. The preferred option is the
+patient's own bone flap, which is stored frozen in the meantime. When that is not possible, a
+synthetic patient-specific implant is used.
+
+Both options call for a precise three-dimensional (3D) model of the missing bone. For synthetic
+implants this model \emph{is} the design target: the implant must follow the curvature of the
+skull and meet the remaining bone along the whole defect border. For autologous cranioplasty, the
+re-implanted flap can resorb (\emph{aseptic bone necrosis}). In a retrospective study of
+$100$ patients, $21\%$ required surgical treatment for necrosis~\cite{kubon2024}. The same study
+showed that the radiodensity of the flap, measured in Hounsfield units (HU), predicts this
+outcome: values below $91.2\%$ and $78.7\%$ of the initial HU indicated necrosis and the need
+for artificial bone replacement, respectively~\cite{kubon2024}. In that protocol HU is sampled by
+hand at three fixed points of the flap and three comparison points on the contralateral skull.
+Evaluating the density of the \emph{entire} flap instead requires knowing exactly which voxels
+belong to it.
+
+Manual delineation of the defect is slow and reader-dependent. Automatic cranial implant design
+has therefore received considerable attention, in particular through the AutoImplant
+challenge~\cite{li2021autoimplant} and the SkullBreak/SkullFix datasets~\cite{kodym2021skullbreak},
+where most methods learn to complete a defective skull from training
+data~\cite{li2020baseline,wodzinski2022}. Mirroring and statistical shape models are the main
+alternatives~\cite{chen2017mirror,fuessinger2018ssm} (\cref{sec:related}). Here we exploit a
+different and often available source of information: a CT acquired \emph{before} the
+craniectomy, for example during the initial emergency work-up. In this scan the patient's own
+intact skull is visible. After the pre- and post-operative scans are aligned, the defect is simply
+the bone that was there before and is gone now. In practice this subtraction is complicated by
+large differences in head position, gantry tilt, different fields of view, the scanner headrest,
+post-operative soft-tissue changes and sub-millimetre misalignment. A naive implementation
+therefore produces a defect that is dominated by artefacts (\cref{sec:results-clinical}).
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item A complete, fully automatic pipeline from two DICOM series to a manufacturable,
+        watertight implant mesh in scanner coordinates, including exact gantry-tilt correction and
+        headrest removal (\cref{sec:methods}).
+  \item A robust rigid registration for skulls with large defects. A global rotation search on
+        coarse bone masks initialises mutual-information registration, and a second pass masks
+        out the provisional defect.
+  \item A morphological defect extraction (tolerance, opening, geodesic re-growth) that removes
+        misalignment rims without eroding the true defect border. It is followed by explicit
+        implant design rules.
+  \item A synthetic CT head phantom with known ground truth that makes every stage measurable,
+        together with ablations and a robustness study (\cref{sec:results-synthetic}).
+  \item An evaluation on a clinical case, compared with an earlier deformable-registration
+        approach (\cref{sec:results-clinical}).
+\end{itemize}
+
+% ===========================================================================
+\section{Related work and comparison with published methods}
+\label{sec:related}
+
+Published approaches to cranial implant design differ mainly in \emph{where the missing shape comes
+from}. \Cref{tab:related} summarises the main families and places our two variants among them.
+
+\paragraph{Mirroring.} The intact contralateral side is reflected across the mid-sagittal plane and
+used as a template. Chen et al.~\cite{chen2017mirror} combined mirroring with surface fitting and
+contour clipping in a computer-aided design tool. In a user study on one defect case, design time
+dropped from $137.8\pm5$ to $26.7\pm2$~minutes compared with conventional software, with an
+inter-rater overlap of $87.7\pm1.4\%$. No accuracy against a ground-truth skull was reported.
+Mirroring requires a unilateral defect and assumes a symmetric skull. Our mirror variant
+(\cref{sec:mirror}) belongs to this family but finds the symmetry plane automatically by registration.
+
+\paragraph{Statistical shape models (SSMs).} A shape model learned from healthy skulls is fitted to
+the remaining bone. Fuessinger et al.~\cite{fuessinger2018ssm} built an SSM of the cranial vault from
+$131$ CT scans of unaffected adults and evaluated it on $31$ held-out scans with simulated defects.
+Unlike mirroring, it also reconstructs bilateral defects. Li et al.~\cite{li2022ssm} proposed an
+image-based SSM and reported that it is more robust than deep learning on large and complex
+clinical defects.
+
+\paragraph{Deep-learning shape completion.} Since the AutoImplant
+challenges~\cite{li2021autoimplant,kodym2021skullbreak}, most work trains volumetric networks to
+complete a defective skull, with defects usually simulated on healthy skulls. The organisers' 2020
+baseline reached Dice $0.856$ and a Hausdorff distance of $5.18\mm$ on the SkullFix test
+set~\cite{li2020baseline}. An extended version of the method that won all AutoImplant 2021
+tasks~\cite{wodzinski2022} reports implant Dice $0.89$ (HD95 $1.60\mm$) on SkullBreak and $0.93$
+(HD95 $1.47\mm$) on SkullFix. On the $11$ \emph{real} clinical defects of the same challenge,
+measured against expert-designed implants, it reaches Dice $0.63$ (HD95 $6.32\mm$). These methods
+need hundreds of training skulls (plus extensive augmentation), and they produce a statistically
+plausible skull rather than the patient's own anatomy.
+
+\paragraph{Pre-operative-scan registration (this work).} When a CT from before the craniectomy
+exists, the missing shape does not have to be estimated: it can be read off the patient's own
+intact skull. This setting has received far less attention than shape completion. Here we
+describe a complete pipeline from such scan pairs to a manufacturable implant, and evaluate it.
+
+\begin{table}[t]
+  \centering
+  \caption{Comparison with published approaches to cranial defect reconstruction. Accuracy numbers
+  are taken from the cited papers and were obtained on \emph{different} data, defect types and
+  reference standards. They indicate the typical accuracy of each family but are not a head-to-head
+  ranking (see text). DSC: Dice; HD95: 95th-percentile Hausdorff distance; HD: maximum Hausdorff
+  distance.}
+  \label{tab:related}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}L{2.8cm}L{2.3cm}L{2.3cm}L{1.9cm}L{5.4cm}@{}}
+    \toprule
+    Approach & Input & Training data & Defects & Reported accuracy (data set) \\
+    \midrule
+    Mirroring + surface fitting~\cite{chen2017mirror} & post-op CT, user interaction & none &
+      unilateral & inter-rater overlap $87.7\%$; $26.7$\,min per design (1 case) \\
+    Statistical shape model~\cite{fuessinger2018ssm,li2022ssm} & post-op CT & $131$ healthy skulls~\cite{fuessinger2018ssm} &
+      uni- and bilateral & evaluated on $31$ scans with simulated defects~\cite{fuessinger2018ssm} \\
+    Deep learning, AutoImplant 2020 baseline~\cite{li2020baseline} & post-op skull mask & SkullFix training set & simulated &
+      DSC $0.856$, HD $5.18\mm$ (SkullFix test) \\
+    Deep learning, AutoImplant 2021 winner~\cite{wodzinski2022} & post-op skull mask & SkullBreak, SkullFix, augmentation & simulated + real &
+      DSC $0.89$/HD95 $1.60\mm$ (SkullBreak); $0.93$/$1.47\mm$ (SkullFix); $0.63$/$6.32\mm$ (11 real defects vs.\ expert implant) \\
+    \midrule
+    \textbf{Ours, mirror variant} & post-op CT & none & unilateral &
+      DSC $0.975$, HD95 $1.0\mm$ (phantom, 7 motions); $0.78$/$3.2\mm$ vs.\ our pre-op-based implant (1 clinical case) \\
+    \textbf{Ours, pre-op registration} & pre- \emph{and} post-op CT & none & any (pre-op CT needed) &
+      DSC $0.991$, HD95 $1.0\mm$ (phantom, 7 motions); intact-bone DSC $0.966$, HD95 $0.5\mm$ (1 clinical case) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Interpreting the comparison.} The numbers in \cref{tab:related} cannot be ranked against
+each other directly, for three reasons. First, the benchmarks measure different things: the
+AutoImplant metrics compare a predicted implant with a reference implant, whereas our phantom
+metrics compare the detected defect with the true removed bone. Second, the data differ:
+binary skull masks with simulated defects, versus our CT-like phantom with head motion, a headrest
+and noise. Third, the methods solve different problems. Shape-completion benchmarks such as
+SkullBreak provide the complete skull only as ground truth, because their task is to
+\emph{infer} it. In our setting that complete skull is an available \emph{input}, namely the
+pre-operative scan, but it must first be registered across scans acquired days apart in different
+positions. A fair head-to-head evaluation therefore requires clinical pre-/post-operative scan pairs
+with an independent reference, which public benchmarks do not provide (\cref{sec:discussion}). What
+the comparison does show is complementary: learning-based methods lose accuracy on real defects
+(Dice $0.93\to0.63$ in~\cite{wodzinski2022}), because they must guess the missing shape. Our method
+avoids that guess whenever a pre-operative scan exists, needs no training data, and falls back on
+mirroring when one does not.
+
+% ===========================================================================
+\section{Methods}
+\label{sec:methods}
+
+\Cref{fig:overview} summarises the pipeline. The inputs are a pre-operative CT
+$I_\mathrm{pre}$ and a post-operative CT $I_\mathrm{post}$. All operations use physical units.
+Morphological operators with radius $r$ are implemented exactly through Euclidean distance
+transforms~\cite{maurer2003edt}: dilation $\dil_r(X)=\{x:\operatorname{dist}(x,X)\le r\}$, erosion
+$\ero_r$, opening $\gamma_r=\dil_r\circ\ero_r$ and closing $\varphi_r=\ero_r\circ\dil_r$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/00_overview.png}
+  \caption{Pipeline overview on the synthetic phantom. (1)~Pre-operative (bottom) and
+  post-operative (top) CT. The head has moved, and a flap has been removed on the patient's
+  right. (2)~Bone segmentation inside the head mask. (3)~Rigid registration; magenta:
+  pre-operative bone only, green: post-operative bone only, white: both. (4)~Extracted defect.
+  (5)~Implant designs: pre-operative based (green), mirror based (magenta, dashed). (6)~Watertight
+  implant mesh.}
+  \label{fig:overview}
+\end{figure}
+
+\subsection{Loading, gantry-tilt correction and resampling}
+\label{sec:loading}
+
+The bone-kernel series is selected by an exact (case- and whitespace-insensitive) match of its
+DICOM \texttt{SeriesDescription}, so that, for example, a non-contrast series is never confused
+with its contrast-enhanced counterpart.
+
+With a tilted gantry, slices are stacked along the table axis rather than along the slice
+normal, so the voxel grid is sheared. Most toolkits assume an orthogonal grid and ignore this,
+which distorts the skull by several millimetres at the vertex for tilts of $6$--$10^\circ$. Let
+$\mathbf{r},\mathbf{c}$ be the row and column direction cosines, $\mathbf{n}=\mathbf{r}\times\mathbf{c}$ the
+slice normal, and $\boldsymbol{\Delta}$ the mean difference of consecutive
+\texttt{ImagePositionPatient} vectors. The spacing along the normal is
+$s_n=\boldsymbol{\Delta}^\top\mathbf{n}$, and the in-plane shear is
+$\mathbf{s}=\boldsymbol{\Delta}-s_n\mathbf{n}$. A true physical point $\mathbf{p}$ appears in the
+orthogonal image at
+\begin{equation}
+  \mathbf{q} = A(\mathbf{p}-\mathbf{o})+\mathbf{o},\qquad
+  A = I - \frac{\mathbf{s}\,\mathbf{n}^\top}{s_n},
+  \label{eq:shear}
+\end{equation}
+with $\mathbf{o}$ the position of the first slice, and the tilt angle is
+$\arctan(\|\mathbf{s}\|/s_n)$. Both scans are resampled through \cref{eq:shear} onto an
+axis-aligned isotropic grid ($0.5\mm$ for clinical data) that keeps the original scanner (LPS)
+coordinates. Outputs therefore overlay directly on the original DICOM in any viewer, e.g.\ 3D
+Slicer~\cite{fedorov2012slicer}. The region actually covered by the acquisition is resampled the
+same way into a field-of-view mask $F$, so that the empty corners of a tilted slab are never
+mistaken for missing bone.
+
+\subsection{Head and bone segmentation}
+\label{sec:segmentation}
+
+The head mask $H$ is the largest 26-connected component of $\{I>-400\,\mathrm{HU}\}$, closed with
+$\varphi_{2\mm}$ and hole-filled. Bone is
+$B=\{300\le I\le 3000\,\mathrm{HU}\}\cap H$; values above $3000\,\mathrm{HU}$ are treated as metal.
+Restricting bone to $H$ is essential, because the scanner headrest exceeds $300\,\mathrm{HU}$ but
+is not connected to the head through tissue (\cref{fig:segmentation}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/01_segmentation.png}
+  \caption{Segmentation (axial slice of the phantom). A plain $300$--$3000\,\mathrm{HU}$ threshold
+  also selects the headrest (orange). The head mask, the largest connected body component, excludes
+  it, so the bone mask contains only skull.}
+  \label{fig:segmentation}
+\end{figure}
+
+\subsection{Robust rigid registration}
+\label{sec:registration}
+
+The skull is rigid, so we estimate a rigid transform $T$ that maps the post-operative scan onto
+the pre-operative scan. We deliberately avoid deformable registration such as
+SyN~\cite{avants2008syn}: it can deform the bone around the defect and so shrink the very region
+we want to measure. The registration has three stages (\cref{fig:registration}).
+
+\paragraph{Initialisation and global rotation search.}
+The translation is initialised by matching the centroids $\mathbf{c}_\mathrm{pre}$ and
+$\mathbf{c}_\mathrm{post}$ of the top $100\mm$ of each head mask, which is robust to different
+neck coverage. Gradient-based optimisers only find the nearest optimum, and a large head rotation
+combined with a large defect can trap them. We therefore first evaluate rotations
+$\boldsymbol{\theta}=(\theta_x,\theta_y,\theta_z)$ about $\mathbf{c}_\mathrm{pre}$ exhaustively on
+bone masks downsampled to $2\mm$:
+\begin{equation}
+  \boldsymbol{\theta}^\star = \argmax_{\boldsymbol{\theta}\in\Theta}\;
+  \mathrm{Dice}\!\left(B_\mathrm{pre},\; B_\mathrm{post}\circ T_{\boldsymbol{\theta}}\right),
+\end{equation}
+first on a coarse grid ($\pm30^\circ$, step $10^\circ$; $343$ candidates) and then on a fine grid
+($\pm6^\circ$, step $3^\circ$; $125$ candidates) around the coarse optimum
+(\cref{fig:rotsearch}).
+
+\paragraph{Two-pass rigid registration.}
+Starting from $T_{\boldsymbol{\theta}^\star}$, a rigid registration maximising Mattes mutual
+information~\cite{mattes2003} is computed with ANTs~\cite{avants2011ants}. To make the images
+insensitive to post-operative soft-tissue changes (swelling, a sunken scalp), they are clipped to
+$[150,1500]\,\mathrm{HU}$ and set to zero outside the head. The first pass uses the whole head.
+A provisional defect is then extracted (\cref{sec:defect}), dilated by $5\mm$ and excluded from
+the fixed-image mask in a second pass. As a result, the hole in the post-operative skull can no
+longer pull the alignment.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figures/02_rotation_search.png}
+  \caption{Global rotation search: bone overlap as a function of two of the three rotation angles
+  (third fixed at its optimum) for the phantom with a $27.4^\circ$ head motion. The search selects
+  the basin around the true rotation (star) independently of the starting position (circle).}
+  \label{fig:rotsearch}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/02_registration_stages.png}
+  \caption{Registration stages on the phantom (top: coronal, bottom: axial). Magenta:
+  pre-operative bone only; green: post-operative bone only; white: overlap. The magenta-only arc on
+  the image left (patient's right) is the removed flap. Intact-bone Dice rises from $0.33$ (as
+  acquired) to $0.91$ after the rotation search and $0.97$ after rigid refinement.}
+  \label{fig:registration}
+\end{figure}
+
+\subsection{Defect extraction}
+\label{sec:defect}
+
+Let $B_\mathrm{post}$ now denote the post-operative bone resampled with the final transform, and
+let $V=F_\mathrm{pre}\cap T(F_\mathrm{post})$ be the region seen by both scans, with
+$V'=\ero_{1\mm}(V)$. A voxel-wise difference $B_\mathrm{pre}\setminus B_\mathrm{post}$ contains the
+defect, but also a thin rim along every bone surface caused by residual sub-millimetre
+misalignment and partial-volume effects (\cref{fig:defect}a). With tolerance $\tau$ and opening
+radius $\rho$ (both $1\mm$), we compute
+\begin{align}
+  D_0 &= B_\mathrm{pre}\setminus \dil_\tau(B_\mathrm{post}) \;\cap\; V', \\
+  D_1 &= \gamma_\rho(D_0), \\
+  D_2 &= \dil_{\tau+\rho}(D_1) \;\cap\; \bigl(B_\mathrm{pre}\setminus B_\mathrm{post}\bigr)\;\cap\; V'.
+\end{align}
+Dilating the post-operative bone before subtracting suppresses the rim ($D_0$), and the opening
+removes the remaining slivers ($D_1$). The final re-growth restores the true border that the
+first two steps removed, but only into bone that is present before surgery and absent after it
+($D_2$). Finally, connected components smaller than $2\cmc$ are discarded and the largest one is
+kept as the defect $D$. All components are reported for quality control.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/03_defect_extraction.png}
+  \caption{Defect extraction (coronal crop). (a)~Plain subtraction: $1513$ connected pieces.
+  (b)~Subtraction after dilating post-operative bone by $1\mm$. (c)~Opening. (d)~Re-growth into
+  pre-operative-only bone. (e)~Largest component (red) against the ground truth (dashed yellow),
+  Dice $0.991$.}
+  \label{fig:defect}
+\end{figure}
+
+\subsection{Implant design}
+\label{sec:implant}
+
+The defect mask is turned into an implant by three rules (\cref{fig:implant}).
+\emph{Edge clearance:} voxels within $g=1\mm$ of the remaining skull are removed,
+$I_0 = D\setminus\dil_g(B_\mathrm{post})$, so that the implant can be inserted.
+\emph{Single piece:} the largest component of $I_0$ is kept and its internal holes are filled.
+\emph{Minimum thickness:} local thickness is evaluated on the medial ridge $R$ of the implant,
+i.e.\ the voxels at which the Euclidean distance transform $E$ attains its $3\times3\times3$ local
+maximum, as $t(\mathbf{x})=2E(\mathbf{x})-h$ with voxel size $h$. Ridge points with
+$t<t_\mathrm{min}=2\mm$ that lie more than $3\mm$ from the skull edge are dilated by
+$t_\mathrm{min}/2$, without entering the clearance zone. Near the edge the implant necessarily
+tapers, so ridge points there are not scored.
+
+The mask is smoothed with a Gaussian ($\sigma=0.5\mm$), triangulated with marching
+cubes~\cite{lorensen1987} and smoothed with $30$ Taubin iterations~\cite{taubin1995}, which avoids
+the shrinkage of Laplacian smoothing. The mesh report contains volume, surface area, principal
+extents and counts of open and non-manifold edges, so watertightness is verified rather than
+assumed. The mesh is written as STL in pre-operative scanner coordinates, and, by applying $T$ to
+its vertices, also in post-operative coordinates.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/04_implant_design.png}
+  \caption{Implant design. (a)~Detected defect. (b)~Edge clearance: orange voxels are removed.
+  (c)~Local thickness on the medial ridge. (d)~Resulting watertight mesh.}
+  \label{fig:implant}
+\end{figure}
+
+\subsection{Mirror reconstruction}
+\label{sec:mirror}
+
+When no pre-operative scan exists, or as an independent cross-check, the reference skull is
+obtained from the patient's healthy side (\cref{fig:mirror}). The post-operative image is
+mirrored about the central sagittal plane of the grid and rigidly registered back onto itself,
+with the same two-pass scheme. This implicitly estimates the mid-sagittal plane even when the
+head is not centred or is rotated. The mirrored bone then plays the role of $B_\mathrm{pre}$ in
+\cref{sec:defect,sec:implant}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/05_mirror.png}
+  \caption{Mirror reconstruction from the post-operative scan alone (axial). (a)~Post-operative CT.
+  (b)~Left--right flip. (c)~Flip registered onto the original (magenta: own bone only, green: mirrored
+  bone only). (d)~Mirrored bone minus own bone (magenta) against the ground truth (dashed yellow).}
+  \label{fig:mirror}
+\end{figure}
+
+\subsection{Validation metrics and quality control}
+\label{sec:metrics}
+
+Registration quality is measured on \emph{intact} bone only, in the region
+$V\setminus\dil_{5\mm}(D)$, so that the defect itself is not counted as misalignment. We report
+the Dice coefficient~\cite{dice1945}, the average symmetric surface distance (ASSD) and the 95th
+percentile Hausdorff distance (HD95), taken as the larger of the two directed 95th
+percentiles~\cite{taha2015metrics}. If paired anatomical landmarks are available, a target
+registration error is computed as well. A case is automatically flagged if the intact-bone Dice
+is below $0.85$, if HD95 exceeds $2\mm$, if a mesh is not watertight, or if more than $10\%$ of
+the implant ridge is below the minimum thickness.
+
+\subsection{Implementation}
+
+The pipeline is written in Python, using ANTsPy~\cite{avants2011ants},
+SimpleITK~\cite{lowekamp2013simpleitk}, SciPy~\cite{virtanen2020scipy},
+scikit-image~\cite{vanderwalt2014skimage} and PyVista~\cite{sullivan2019pyvista}. All parameters
+are set in a single configuration file, and the random seed of the metric sampling is fixed. A
+fully deterministic single-threaded mode is also available.
+
+% ===========================================================================
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Synthetic phantom with known ground truth}
+\label{sec:phantom}
+
+On patient data the true defect and the true head motion are unknown. We therefore built a CT-like
+head phantom on a $176\times200\times172$ grid with $1\mm$ voxels. The skull is an ellipsoidal shell
+(semi-axes $62$, $76$, $58\mm$) with a thickness of $7\mm$. Its cortical tables are at
+$1500\,\mathrm{HU}$ and its diploe at $700\,\mathrm{HU}$. The phantom also contains scalp, brain
+($35\,\mathrm{HU}$), ventricles, a facial skeleton ($950\,\mathrm{HU}$), a neck with vertebral
+column, and a curved headrest ($450\,\mathrm{HU}$) that is fixed in scanner coordinates. The images
+are blurred ($\sigma=0.7$ voxels) and Gaussian noise ($\sigma=18\,\mathrm{HU}$) is added. The
+phantom is left--right symmetric. In the post-operative scan, the skull inside a $46^\circ$ cone
+pointing to the right, slightly anterior and superior, is replaced by soft tissue. This yields a
+true defect of $53.7\cmc$. The head is moved by a known rigid motion, and the field of view starts
+$26\mm$ higher than in the pre-operative scan. The ground-truth defect is the pre-operative bone
+inside the flap cone.
+
+The main experiment uses a $27.4^\circ$ rotation and a $13.6\mm$ translation, comparable to the
+clinical case. For the robustness study we drew six additional motions, with rotations uniform in
+$\pm10^\circ$, $\pm10^\circ$ and $\pm30^\circ$ about $x$, $y$ and $z$ and translations uniform in
+$\pm10\mm$ per axis. Together with the main experiment this gives seven motions with total
+rotations of $5.0$--$29.7^\circ$. We compare against two baselines: (a)~no registration, i.e.\ the
+defect extraction of \cref{sec:defect} applied to the scans as acquired; and (b)~a single rigid
+pass from the centroid initialisation, without the head mask and keeping all components
+$\ge2\cmc$ instead of the largest.
+
+\subsection{Clinical case}
+
+We applied the pipeline to one clinical case: a pre-operative and a post-operative non-contrast
+head CT acquired one day apart around a right-sided decompressive craniectomy. Both were
+reconstructed with a bone kernel at $1\mm$ slice thickness, with in-plane resolutions of
+$0.36$ and $0.39\mm$ and gantry tilts of $6.5^\circ$ and $10.0^\circ$. Processing used a
+$0.5\mm$ grid ($\approx40$ million voxels per scan). We compare with the first version of our
+pipeline, which used deformable SyN registration~\cite{avants2008syn}, a plain voxel-wise
+subtraction and no head masking. As an independent plausibility reference we use the volume
+of an explanted bone flap that was scanned separately ($\approx60\cmc$). Its correspondence to
+this case is plausible from its size and shape but could not be confirmed from the image metadata,
+so we use it only as a volume reference.
+
+% ===========================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Synthetic phantom}
+\label{sec:results-synthetic}
+
+\Cref{tab:synthetic} summarises the main experiment. The registration recovered the
+$27.43^\circ$ motion to within $0.01^\circ$, and the mean error over all bone voxels was
+$0.03\mm$. The defect was extracted as a single component with Dice $0.991$ and HD95 of $1\mm$,
+i.e.\ one voxel. The designed implant agreed with an ideal implant, obtained by applying the same
+design rules to the true defect, with Dice $0.990$ and a volume difference of $-1.7\%$. It
+respected the edge clearance everywhere and was watertight. The mirror method, which used only
+the post-operative scan, reached Dice $0.976$.
+
+\begin{table}[t]
+  \centering
+  \caption{Synthetic phantom, main experiment ($27.4^\circ$ rotation, $13.6\mm$ translation; true
+  defect $53.7\cmc$).}
+  \label{tab:synthetic}
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Quantity & Result \\
+    \midrule
+    Registration error vs.\ true motion (mean / max over bone) & $0.03$ / $0.05\mm$ \\
+    Recovered rotation (true) & $27.42^\circ$ ($27.43^\circ$) \\
+    Intact-bone Dice / ASSD / HD95 & $0.980$ / $0.19\mm$ / $1.0\mm$ \\
+    Defect Dice / HD95 / volume & $0.991$ / $1.0\mm$ / $52.7\cmc$ \\
+    Number of defect components & $1$ \\
+    Implant vs.\ ideal implant: Dice / volume difference & $0.990$ / $-1.7\%$ \\
+    Implant mesh: extents / open edges / watertight & $95\times87\times24\mm$ / $0$ / yes \\
+    Mirror method: defect Dice / HD95 & $0.976$ / $1.0\mm$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Cref{fig:ablation-sweep} shows the ablation and the robustness study, and
+\cref{tab:sweep} gives the corresponding statistics. Without registration, the subtraction mostly
+reports the head motion (Dice $0.34\pm0.08$). With a rigid registration but without the head mask
+and component selection (baseline b), the alignment itself was accurate ($0.16\mm$ error in the
+main experiment). However, the headrest, which does not move with the head, and leftover fragments
+enter the defect (Dice $0.74\pm0.06$, HD95 $>110\mm$). The full pipeline reached Dice
+$0.991$ for all seven motions, with a registration error of at most $0.2\mm$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.48\textwidth]{figures/ablation.pdf}\hfill
+  \includegraphics[width=0.48\textwidth]{figures/sweep.pdf}
+  \caption{Left: defect Dice for the main experiment. Right: defect Dice for seven simulated head
+  motions (one dot per simulated pre/post scan pair).}
+  \label{fig:ablation-sweep}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{Robustness over seven simulated head motions ($5.0$--$29.7^\circ$): defect accuracy,
+  mean $\pm$ standard deviation, with the range in brackets. HD95 is limited by the $1\mm$ voxel
+  size.}
+  \label{tab:sweep}
+  \small
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Method & Defect Dice & Defect HD95 (mm) \\
+    \midrule
+    (a) No registration & $0.340\pm0.082$ \;[$0.258$, $0.510$] & $90.0\pm3.1$ \\
+    (b) Rigid, no head mask, all fragments & $0.739\pm0.055$ \;[$0.657$, $0.792$] & $118.4\pm5.1$ \\
+    Proposed pipeline & $0.991\pm0.000$ \;[$0.9905$, $0.9911$] & $1.0\pm0.0$ \\
+    Mirror method (post-op scan only) & $0.975\pm0.001$ \;[$0.973$, $0.976$] & $1.0\pm0.0$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Clinical case}
+\label{sec:results-clinical}
+
+\Cref{tab:clinical} lists the results. The rotation search and the rigid refinement recovered a
+head rotation of $29.8^\circ$ between the scans. On intact bone the registered scans agreed
+with Dice $0.966$, ASSD $0.26\mm$ and HD95 $0.5\mm$, i.e.\ one voxel of the $0.5\mm$ grid, and
+no quality-control flag was raised. The defect was a single component of $71.8\cmc$ (all other
+components ${<}0.01\cmc$) with extents of $65\times132\times88\mm$. This is consistent with the net
+loss of bone between the scans within the common field of view ($66.2\cmc$). It is $\approx20\%$
+larger than the separately scanned flap, which is expected: bone lost to the saw kerf and to edge
+trimming is missing from the skull but not part of the flap. The implant ($68.7\cmc$,
+$131\times101\times43\mm$) was watertight. Its median ridge thickness was $5.2\mm$ (5th percentile
+$3.5\mm$), and the fraction of the ridge below $2\mm$ fell from $1.2\%$ to $0.3\%$ after the
+thickness rule. Processing took $5.6$~minutes on a 12-core workstation.
+
+The first, deformable version of the pipeline produced a defect of $130.8\cmc$, more than twice
+the flap volume. It contained the headrest, fragments at the skull base and misalignment rims,
+and was reported in a re-centred coordinate frame that did not overlay on the original images.
+The mirror implant overlapped the pre-operative-based implant with Dice $0.78$ (HD95
+$3.2\mm$) and was $29\%$ larger. This reflects the natural asymmetry of a real skull: when a
+pre-operative scan exists it should be the reference, and the mirror result is a plausibility
+check.
+
+\begin{table}[t]
+  \centering
+  \caption{Clinical case: results of the proposed pipeline and of the earlier deformable approach.}
+  \label{tab:clinical}
+  \small
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    & Earlier version & Proposed \\
+    \midrule
+    Registration & deformable (SyN) & rigid (search + 2 passes) \\
+    Recovered head rotation & -- & $29.8^\circ$ \\
+    Intact-bone Dice / ASSD / HD95 & n/a$^{\dagger}$ & $0.966$ / $0.26\mm$ / $0.5\mm$ \\
+    Defect volume & $130.8\cmc$ & $71.8\cmc$ \\
+    Defect components & many$^{\ddagger}$ & $1$ \\
+    Net bone loss pre $-$ post (common FOV) & -- & $66.2\cmc$ \\
+    Scanned bone flap (volume reference) & \multicolumn{2}{c}{$\approx60\cmc$} \\
+    Implant volume / extents & -- & $68.7\cmc$ / $131\times101\times43\mm$ \\
+    Implant median / 5th-pct.\ thickness & -- & $5.2$ / $3.5\mm$ \\
+    Implant mesh watertight & -- & yes (0 open edges) \\
+    Mirror vs.\ pre-op implant: Dice / HD95 & -- & $0.78$ / $3.2\mm$ \\
+    Output coordinates & re-centred & scanner (LPS) \\
+    \bottomrule
+  \end{tabular}\\[3pt]
+  {\footnotesize $^{\dagger}$Only a total-overlap score including the defect was reported, which is
+  not comparable. $^{\ddagger}$Including headrest and skull-base fragments.\par}
+\end{table}
+
+% ===========================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+Pre-operative CT is a natural but under-used source of patient-specific shape information for
+cranioplasty. Our results show that, once a few practical obstacles are handled, a simple
+subtraction becomes a reliable defect detector. The relevant obstacles are large head motion,
+gantry tilt, the headrest, the field of view, sub-millimetre misalignment and the defect itself
+biasing the registration. Unlike learning-based shape completion~\cite{li2021autoimplant,wodzinski2022}, the
+approach needs no training data. Because it reproduces the patient's own pre-operative anatomy
+rather than a statistically plausible one, it is also directly interpretable
+(\cref{sec:related}).
+
+The ablations show where the accuracy comes from. On the phantom, the gradient-based rigid
+registration converged even without the rotation search, and baseline~(b) failed only because of
+the headrest and leftover fragments. The rotation search is therefore best seen as a safeguard:
+it costs a few seconds and protects against the local optima that large tilts and
+hemicraniectomies can create on real data, where we observed rotations of up to $30^\circ$.
+Masking the defect in the second registration pass changed little on the phantom, where
+post-operative soft tissue does not deform. It is intended for real scans with swelling or a
+sunken scalp.
+
+\paragraph{Limitations.} The clinical evaluation is a single case, and its ground truth is
+indirect: intact-bone overlap, net bone loss and a separately scanned flap whose pairing could not
+be confirmed from metadata. The phantom is idealised: it has a smooth skull, no sutures, no metal
+and no post-operative soft-tissue changes. Its high scores should therefore be read as a
+verification of correctness, not as a prediction of clinical accuracy. A pre-operative scan is
+required for the main method. The mirror fallback is limited by the asymmetry of the skull
+(Dice $0.78$ against the pre-operative-based implant on the clinical case). We do not provide a
+head-to-head comparison with learning-based methods on shared data; the literature comparison in
+\cref{tab:related} is indicative only. Metal artefacts from
+fixation plates are only handled by thresholding. The implant geometry has not been
+manufactured or assessed by surgeons, and the software is not a certified medical device.
+
+\paragraph{Future work.} Planned next steps are: validation on further pre-/post-operative
+pairs; a head-to-head evaluation of the mirror variant on the public SkullBreak/SkullFix
+benchmarks~\cite{kodym2021skullbreak}, which need no pre-operative scan and would allow a direct
+comparison with learning-based methods; a surface-level fit of the scanned bone flap into the detected defect, which is already
+implemented in the code; landmark-based registration error; and, building on the defect mask,
+whole-flap HU analysis to apply the necrosis thresholds of~\cite{kubon2024} to every voxel of the
+re-implanted flap instead of to six points.
+
+% ===========================================================================
+\section{Conclusion}
+
+We presented an automatic, registration-based pipeline that turns a patient's pre- and
+post-operative head CT into a cleaned 3D defect and a watertight, rule-compliant cranioplasty
+implant in scanner coordinates. A symmetry-based reconstruction serves as cross-check and fallback.
+On a synthetic phantom with known ground truth, the defect was recovered with Dice $0.991$ across
+head motions of up to $30^\circ$. On a clinical case, the pipeline produced a single plausible
+defect where an earlier deformable approach had overestimated it more than twofold.
+
+% ===========================================================================
+\section*{Ethics statement}
+This study is a retrospective technical evaluation. No patient data are published: no clinical
+images, scans, surface models or identifying information are included in this article or in the
+accompanying code repository. For the clinical case, only aggregate quantitative measurements
+(volumes, distances and overlap scores) are reported. All images and figures were generated from a
+synthetic head phantom.
+
+\section*{Code and data availability}
+The source code, the synthetic phantom, the scripts that reproduce every figure and table of
+the synthetic experiments, and unit tests are available at
+\url{https://github.com/yasserjrmoso/cranioplasty_ImgReg}. The clinical data cannot be shared.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}
