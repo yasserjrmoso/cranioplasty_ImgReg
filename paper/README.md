@@ -33,9 +33,7 @@ any change to the references.
    measurements only, all figures synthetic). Add an approval reference if your institution
    requires one.
 3. **Acknowledgements.** Removed.
-4. **Code link.** The paper points to `https://github.com/yasserjrmoso/cranioplasty_ImgReg`.
-   Make sure the repository is public, and consider tagging the version used (e.g. `v1.0`).
-5. **Check the facts once more:** the clinical-case description (§3.2) and the bone-flap
+4. **Check the facts once more:** the clinical-case description (§3.2) and the bone-flap
    caveat (it is used only as a volume reference because its pairing could not be confirmed from
    metadata).
 
@@ -50,7 +48,7 @@ Then run `./build_arxiv.sh` again.
 | Abstract | contents of `abstract_arxiv.txt` |
 | Primary category | `eess.IV` (Image and Video Processing) |
 | Cross-lists | `cs.CV` (Computer Vision), optionally `physics.med-ph` |
-| Comments | `14 pages, 8 figures, 4 tables. Code: https://github.com/yasserjrmoso/cranioplasty_ImgReg` |
+| Comments | `14 pages, 8 figures, 4 tables.` |
 | License | your choice, e.g. CC BY 4.0 (most permissive) or the arXiv non-exclusive licence |
 | Upload | `arxiv_submission.tar.gz` |
 
