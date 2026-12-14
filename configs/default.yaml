@@ -1,0 +1,62 @@
+# Skull reconstruction pipeline configuration.
+# Paths are relative to the project root. Physical units are mm / HU unless noted.
+
+seed: 42                 # random seed for ANTs metric sampling
+deterministic: false     # true = single-threaded ITK (bit-for-bit reproducible, much slower)
+voxel_size_mm: 0.5       # isotropic working resolution
+
+hu:
+  head_min: -400         # body/head mask threshold (air vs. soft tissue)
+  bone_min: 300
+  bone_max: 3000         # above this is treated as metal (fixation plates, clips)
+
+registration:
+  transform: Rigid       # skull is rigid; deformable (SyN) can shrink the defect
+  metric: mattes
+  intensity_clip: [150, 1500]   # bone only: soft tissue changes after craniectomy (swelling, sunken scalp)
+  cap_height_mm: 100     # initial alignment uses the top N mm of each head (robust to neck FOV)
+  defect_exclusion_margin_mm: 5   # pass 2 ignores the defect (+margin) when aligning
+  min_intact_dice: 0.85  # QC flag thresholds
+  max_intact_hd95_mm: 2.0
+
+defect:
+  misalignment_tolerance_mm: 1.0  # post-op bone is dilated by this before differencing
+  opening_mm: 1.0                 # removes thin slivers from residual misalignment
+  fov_margin_mm: 1.0              # ignore voxels this close to the post-op field-of-view edge
+  min_component_cm3: 2.0          # smaller differences are reported as noise
+  keep: largest                   # largest | all
+
+implant:
+  edge_gap_mm: 1.0           # clearance between implant and remaining skull
+  min_thickness_mm: 2.0      # thinner regions are thickened (where clearance allows)
+  edge_band_mm: 3.0          # thickness is not scored this close to the skull edge (taper)
+  mesh_smoothing_sigma_mm: 0.5
+  taubin_iterations: 30
+  export_skull_mesh: true    # also write a 1 mm skull model (context / printing)
+
+mirror:
+  enabled: true              # symmetry-based reconstruction (works without a pre-op scan)
+
+validation:
+  exclusion_margin_mm: 5     # intact-bone metrics ignore the defect + this margin
+
+figures:
+  presentation: true         # 3D renders, GIF, dashboards (needs pyvista off-screen rendering)
+  gif: true
+
+cases:
+  # One entry per patient. Point `dir` at a folder of DICOM files and give the exact
+  # SeriesDescription of the bone-window series to use (exact match, case-insensitive).
+  # Patient data is NOT part of this repository: see data/README.md.
+  example_case:
+    preop:  {dir: data/raw/example_case/preop,  series: "<SeriesDescription>"}
+    postop: {dir: data/raw/example_case/postop, series: "<SeriesDescription>"}
+    landmarks: null          # optional CSV, see configs/landmarks_template.csv
+  # A case without a pre-op scan is supported: omit `preop` and the mirror method is used.
+
+bone_flaps: {}               # e.g. flap_A: {dir: data/raw/bone_flap/flap_A, series: "<SeriesDescription>"}
+
+bone_flap:
+  closing_mm: 2.0            # closes the diploe so HU stats cover the whole flap
+  fit_resolution_mm: 1.0
+  min_fit_dice: 0.6          # below this a flap/case pairing is reported as "no match"

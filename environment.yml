@@ -1,0 +1,9 @@
+# conda env create -f environment.yml && conda activate skullrecon
+name: skullrecon
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - -r requirements.txt

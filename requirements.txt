@@ -1,0 +1,10 @@
+# Tested with Python 3.12.12 (miniforge). Install: python -m pip install -r requirements.txt
+antspyx==0.6.2
+SimpleITK==2.5.3
+pydicom==3.0.1
+numpy==2.3.5
+scipy==1.15.3
+scikit-image==0.26.0
+pyvista==0.48.4
+matplotlib==3.10.8
+PyYAML==6.0.3

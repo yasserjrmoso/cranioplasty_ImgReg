@@ -1,0 +1,26 @@
+# --- Patient data: never commit -------------------------------------------
+data/*
+!data/README.md
+*.dcm
+*.DCM
+DICOMDIR
+*.nii
+*.nii.gz
+*.nrrd
+*.mha
+*.mhd
+*.mat
+
+# Pipeline outputs (may contain patient anatomy / scan metadata)
+results/
+*.stl
+
+# Synthetic demo working files (figures in docs/figures are kept)
+demo_output/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+env/
+.ipynb_checkpoints/

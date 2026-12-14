@@ -1,0 +1,878 @@
+{
+  "main": {
+    "motion": {
+      "rotation_deg": [
+        6.0,
+        -8.0,
+        -26.0
+      ],
+      "shift_mm": [
+        7.0,
+        -10.0,
+        6.0
+      ],
+      "rotation_angle_deg": 27.43
+    },
+    "truth": {
+      "defect_cm3": 53.66
+    },
+    "baseline_no_registration": {
+      "defect": {
+        "dice": 0.3369,
+        "volume_cm3": 260.86,
+        "assd_mm": 32.419,
+        "hd95_mm": 93.172,
+        "max_mm": 104.795
+      }
+    },
+    "baseline_single_pass_rigid": {
+      "registration_error": {
+        "mean_mm": 0.16,
+        "max_mm": 0.28
+      },
+      "defect": {
+        "dice": 0.6724,
+        "volume_cm3": 103.09,
+        "assd_mm": 36.456,
+        "hd95_mm": 116.108,
+        "max_mm": 133.255
+      }
+    },
+    "method": {
+      "registration_error": {
+        "mean_mm": 0.03,
+        "max_mm": 0.05
+      },
+      "estimated": {
+        "rotation_deg": 27.42,
+        "translation_mm": [
+          -0.59,
+          -12.23,
+          5.6
+        ]
+      },
+      "intact_bone": {
+        "dice": 0.9797,
+        "assd_mm": 0.19,
+        "hd95_mm": 1.0,
+        "max_mm": 2.828
+      },
+      "defect": {
+        "dice": 0.9908,
+        "volume_cm3": 52.72,
+        "assd_mm": 0.07,
+        "hd95_mm": 1.0,
+        "max_mm": 1.414
+      },
+      "defect_components": 1,
+      "implant": {
+        "volume_cm3": 50.89,
+        "thickness": {
+          "p5_mm": 7.0,
+          "median_mm": 7.25,
+          "p95_mm": 7.49,
+          "fraction_below_min": 0.0
+        },
+        "vs_ideal_implant": {
+          "dice": 0.9904,
+          "volume_cm3": 50.89,
+          "reference_volume_cm3": 51.79,
+          "volume_diff_pct": -1.7,
+          "assd_mm": 0.072,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        },
+        "edge_gap_respected": true,
+        "mesh": {
+          "triangles": 45304,
+          "volume_cm3": 50.7,
+          "surface_area_cm2": 149.2,
+          "extents_mm": [
+            95.0,
+            87.0,
+            24.4
+          ],
+          "open_edges": 0,
+          "non_manifold_edges": 0,
+          "watertight": true
+        }
+      }
+    },
+    "mirror": {
+      "defect": {
+        "dice": 0.9755,
+        "volume_cm3": 53.44,
+        "assd_mm": 0.192,
+        "hd95_mm": 1.0,
+        "max_mm": 1.414
+      },
+      "implant_vs_ideal": {
+        "dice": 0.9752,
+        "volume_cm3": 51.59,
+        "reference_volume_cm3": 51.79,
+        "volume_diff_pct": -0.4,
+        "assd_mm": 0.193,
+        "hd95_mm": 1.0,
+        "max_mm": 2.0
+      }
+    },
+    "runtime_s": 53.4
+  },
+  "sweep": [
+    {
+      "motion": {
+        "rotation_deg": [
+          6.0,
+          -8.0,
+          -26.0
+        ],
+        "shift_mm": [
+          7.0,
+          -10.0,
+          6.0
+        ],
+        "rotation_angle_deg": 27.43
+      },
+      "truth": {
+        "defect_cm3": 53.66
+      },
+      "baseline_no_registration": {
+        "defect": {
+          "dice": 0.3369,
+          "volume_cm3": 260.86,
+          "assd_mm": 32.419,
+          "hd95_mm": 93.172,
+          "max_mm": 104.795
+        }
+      },
+      "baseline_single_pass_rigid": {
+        "registration_error": {
+          "mean_mm": 0.16,
+          "max_mm": 0.28
+        },
+        "defect": {
+          "dice": 0.6724,
+          "volume_cm3": 103.09,
+          "assd_mm": 36.456,
+          "hd95_mm": 116.108,
+          "max_mm": 133.255
+        }
+      },
+      "method": {
+        "registration_error": {
+          "mean_mm": 0.03,
+          "max_mm": 0.05
+        },
+        "estimated": {
+          "rotation_deg": 27.42,
+          "translation_mm": [
+            -0.59,
+            -12.23,
+            5.6
+          ]
+        },
+        "intact_bone": {
+          "dice": 0.9797,
+          "assd_mm": 0.19,
+          "hd95_mm": 1.0,
+          "max_mm": 2.828
+        },
+        "defect": {
+          "dice": 0.9908,
+          "volume_cm3": 52.72,
+          "assd_mm": 0.07,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        },
+        "defect_components": 1,
+        "implant": {
+          "volume_cm3": 50.89,
+          "thickness": {
+            "p5_mm": 7.0,
+            "median_mm": 7.25,
+            "p95_mm": 7.49,
+            "fraction_below_min": 0.0
+          },
+          "vs_ideal_implant": {
+            "dice": 0.9904,
+            "volume_cm3": 50.89,
+            "reference_volume_cm3": 51.79,
+            "volume_diff_pct": -1.7,
+            "assd_mm": 0.072,
+            "hd95_mm": 1.0,
+            "max_mm": 1.414
+          },
+          "edge_gap_respected": true,
+          "mesh": {
+            "triangles": 45304,
+            "volume_cm3": 50.7,
+            "surface_area_cm2": 149.2,
+            "extents_mm": [
+              95.0,
+              87.0,
+              24.4
+            ],
+            "open_edges": 0,
+            "non_manifold_edges": 0,
+            "watertight": true
+          }
+        }
+      },
+      "mirror": {
+        "defect": {
+          "dice": 0.9755,
+          "volume_cm3": 53.44,
+          "assd_mm": 0.192,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        },
+        "implant_vs_ideal": {
+          "dice": 0.9752,
+          "volume_cm3": 51.59,
+          "reference_volume_cm3": 51.79,
+          "volume_diff_pct": -0.4,
+          "assd_mm": 0.193,
+          "hd95_mm": 1.0,
+          "max_mm": 2.0
+        }
+      },
+      "runtime_s": 53.4
+    },
+    {
+      "motion": {
+        "rotation_deg": [
+          2.5,
+          7.9,
+          16.5
+        ],
+        "shift_mm": [
+          -5.5,
+          -4.0,
+          7.5
+        ],
+        "rotation_angle_deg": 18.3
+      },
+      "truth": {
+        "defect_cm3": 53.71
+      },
+      "baseline_no_registration": {
+        "defect": {
+          "dice": 0.3164,
+          "volume_cm3": 237.84,
+          "assd_mm": 38.3,
+          "hd95_mm": 93.32,
+          "max_mm": 104.795
+        }
+      },
+      "baseline_single_pass_rigid": {
+        "registration_error": {
+          "mean_mm": 0.32,
+          "max_mm": 0.59
+        },
+        "defect": {
+          "dice": 0.6568,
+          "volume_cm3": 106.62,
+          "assd_mm": 42.487,
+          "hd95_mm": 124.656,
+          "max_mm": 137.499
+        }
+      },
+      "method": {
+        "registration_error": {
+          "mean_mm": 0.03,
+          "max_mm": 0.05
+        },
+        "estimated": {
+          "rotation_deg": 18.31,
+          "translation_mm": [
+            -1.83,
+            -5.34,
+            7.88
+          ]
+        },
+        "intact_bone": {
+          "dice": 0.9792,
+          "assd_mm": 0.195,
+          "hd95_mm": 1.0,
+          "max_mm": 2.828
+        },
+        "defect": {
+          "dice": 0.9909,
+          "volume_cm3": 52.79,
+          "assd_mm": 0.069,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        },
+        "defect_components": 1,
+        "implant": {
+          "volume_cm3": 50.94,
+          "thickness": {
+            "p5_mm": 7.0,
+            "median_mm": 7.25,
+            "p95_mm": 7.49,
+            "fraction_below_min": 0.0
+          },
+          "vs_ideal_implant": {
+            "dice": 0.9906,
+            "volume_cm3": 50.94,
+            "reference_volume_cm3": 51.83,
+            "volume_diff_pct": -1.7,
+            "assd_mm": 0.07,
+            "hd95_mm": 1.0,
+            "max_mm": 1.414
+          },
+          "edge_gap_respected": true
+        }
+      },
+      "mirror": {
+        "defect": {
+          "dice": 0.9751,
+          "volume_cm3": 53.54,
+          "assd_mm": 0.196,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        },
+        "implant_vs_ideal": {
+          "dice": 0.9748,
+          "volume_cm3": 51.68,
+          "reference_volume_cm3": 51.83,
+          "volume_diff_pct": -0.3,
+          "assd_mm": 0.197,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        }
+      },
+      "runtime_s": 58.9
+    },
+    {
+      "motion": {
+        "rotation_deg": [
+          -9.9,
+          6.4,
+          17.8
+        ],
+        "shift_mm": [
+          -0.6,
+          -3.9,
+          -4.4
+        ],
+        "rotation_angle_deg": 21.78
+      },
+      "truth": {
+        "defect_cm3": 53.7
+      },
+      "baseline_no_registration": {
+        "defect": {
+          "dice": 0.5098,
+          "volume_cm3": 131.03,
+          "assd_mm": 21.861,
+          "hd95_mm": 84.953,
+          "max_mm": 98.051
+        }
+      },
+      "baseline_single_pass_rigid": {
+        "registration_error": {
+          "mean_mm": 0.09,
+          "max_mm": 0.17
+        },
+        "defect": {
+          "dice": 0.7771,
+          "volume_cm3": 82.11,
+          "assd_mm": 29.143,
+          "hd95_mm": 113.0,
+          "max_mm": 126.091
+        }
+      },
+      "method": {
+        "registration_error": {
+          "mean_mm": 0.03,
+          "max_mm": 0.05
+        },
+        "estimated": {
+          "rotation_deg": 21.75,
+          "translation_mm": [
+            1.26,
+            -3.59,
+            -3.38
+          ]
+        },
+        "intact_bone": {
+          "dice": 0.9783,
+          "assd_mm": 0.197,
+          "hd95_mm": 1.0,
+          "max_mm": 3.0
+        },
+        "defect": {
+          "dice": 0.9911,
+          "volume_cm3": 52.8,
+          "assd_mm": 0.068,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        },
+        "defect_components": 1,
+        "implant": {
+          "volume_cm3": 50.98,
+          "thickness": {
+            "p5_mm": 7.0,
+            "median_mm": 7.25,
+            "p95_mm": 7.49,
+            "fraction_below_min": 0.0
+          },
+          "vs_ideal_implant": {
+            "dice": 0.9908,
+            "volume_cm3": 50.98,
+            "reference_volume_cm3": 51.83,
+            "volume_diff_pct": -1.6,
+            "assd_mm": 0.069,
+            "hd95_mm": 1.0,
+            "max_mm": 2.0
+          },
+          "edge_gap_respected": true
+        }
+      },
+      "mirror": {
+        "defect": {
+          "dice": 0.976,
+          "volume_cm3": 53.31,
+          "assd_mm": 0.187,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        },
+        "implant_vs_ideal": {
+          "dice": 0.9758,
+          "volume_cm3": 51.48,
+          "reference_volume_cm3": 51.83,
+          "volume_diff_pct": -0.7,
+          "assd_mm": 0.188,
+          "hd95_mm": 1.0,
+          "max_mm": 2.0
+        }
+      },
+      "runtime_s": 55.0
+    },
+    {
+      "motion": {
+        "rotation_deg": [
+          -4.9,
+          -1.1,
+          0.3
+        ],
+        "shift_mm": [
+          1.1,
+          9.9,
+          5.9
+        ],
+        "rotation_angle_deg": 5.03
+      },
+      "truth": {
+        "defect_cm3": 53.7
+      },
+      "baseline_no_registration": {
+        "defect": {
+          "dice": 0.3151,
+          "volume_cm3": 253.05,
+          "assd_mm": 34.846,
+          "hd95_mm": 88.668,
+          "max_mm": 104.895
+        }
+      },
+      "baseline_single_pass_rigid": {
+        "registration_error": {
+          "mean_mm": 0.14,
+          "max_mm": 0.25
+        },
+        "defect": {
+          "dice": 0.7481,
+          "volume_cm3": 87.33,
+          "assd_mm": 31.903,
+          "hd95_mm": 125.952,
+          "max_mm": 140.805
+        }
+      },
+      "method": {
+        "registration_error": {
+          "mean_mm": 0.11,
+          "max_mm": 0.2
+        },
+        "estimated": {
+          "rotation_deg": 5.01,
+          "translation_mm": [
+            0.87,
+            10.8,
+            5.19
+          ]
+        },
+        "intact_bone": {
+          "dice": 0.9801,
+          "assd_mm": 0.188,
+          "hd95_mm": 1.0,
+          "max_mm": 1.732
+        },
+        "defect": {
+          "dice": 0.9909,
+          "volume_cm3": 52.81,
+          "assd_mm": 0.069,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        },
+        "defect_components": 1,
+        "implant": {
+          "volume_cm3": 50.98,
+          "thickness": {
+            "p5_mm": 7.0,
+            "median_mm": 7.25,
+            "p95_mm": 7.49,
+            "fraction_below_min": 0.0
+          },
+          "vs_ideal_implant": {
+            "dice": 0.9907,
+            "volume_cm3": 50.98,
+            "reference_volume_cm3": 51.83,
+            "volume_diff_pct": -1.6,
+            "assd_mm": 0.07,
+            "hd95_mm": 1.0,
+            "max_mm": 1.414
+          },
+          "edge_gap_respected": true
+        }
+      },
+      "mirror": {
+        "defect": {
+          "dice": 0.976,
+          "volume_cm3": 53.78,
+          "assd_mm": 0.19,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        },
+        "implant_vs_ideal": {
+          "dice": 0.9757,
+          "volume_cm3": 51.93,
+          "reference_volume_cm3": 51.83,
+          "volume_diff_pct": 0.2,
+          "assd_mm": 0.19,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        }
+      },
+      "runtime_s": 55.1
+    },
+    {
+      "motion": {
+        "rotation_deg": [
+          2.4,
+          9.8,
+          -17.1
+        ],
+        "shift_mm": [
+          -6.8,
+          2.3,
+          -9.1
+        ],
+        "rotation_angle_deg": 20.01
+      },
+      "truth": {
+        "defect_cm3": 53.71
+      },
+      "baseline_no_registration": {
+        "defect": {
+          "dice": 0.2851,
+          "volume_cm3": 293.91,
+          "assd_mm": 36.633,
+          "hd95_mm": 88.117,
+          "max_mm": 100.827
+        }
+      },
+      "baseline_single_pass_rigid": {
+        "registration_error": {
+          "mean_mm": 0.31,
+          "max_mm": 0.57
+        },
+        "defect": {
+          "dice": 0.7883,
+          "volume_cm3": 80.0,
+          "assd_mm": 25.016,
+          "hd95_mm": 114.189,
+          "max_mm": 124.932
+        }
+      },
+      "method": {
+        "registration_error": {
+          "mean_mm": 0.11,
+          "max_mm": 0.2
+        },
+        "estimated": {
+          "rotation_deg": 20.06,
+          "translation_mm": [
+            -6.85,
+            4.63,
+            -7.83
+          ]
+        },
+        "intact_bone": {
+          "dice": 0.9793,
+          "assd_mm": 0.183,
+          "hd95_mm": 1.0,
+          "max_mm": 2.449
+        },
+        "defect": {
+          "dice": 0.9911,
+          "volume_cm3": 52.83,
+          "assd_mm": 0.068,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        },
+        "defect_components": 1,
+        "implant": {
+          "volume_cm3": 50.98,
+          "thickness": {
+            "p5_mm": 7.0,
+            "median_mm": 7.25,
+            "p95_mm": 7.49,
+            "fraction_below_min": 0.0
+          },
+          "vs_ideal_implant": {
+            "dice": 0.9908,
+            "volume_cm3": 50.98,
+            "reference_volume_cm3": 51.85,
+            "volume_diff_pct": -1.7,
+            "assd_mm": 0.069,
+            "hd95_mm": 1.0,
+            "max_mm": 1.414
+          },
+          "edge_gap_respected": true
+        }
+      },
+      "mirror": {
+        "defect": {
+          "dice": 0.9731,
+          "volume_cm3": 54.02,
+          "assd_mm": 0.214,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        },
+        "implant_vs_ideal": {
+          "dice": 0.9727,
+          "volume_cm3": 52.14,
+          "reference_volume_cm3": 51.85,
+          "volume_diff_pct": 0.6,
+          "assd_mm": 0.214,
+          "hd95_mm": 1.0,
+          "max_mm": 1.732
+        }
+      },
+      "runtime_s": 58.5
+    },
+    {
+      "motion": {
+        "rotation_deg": [
+          -9.3,
+          0.3,
+          -2.0
+        ],
+        "shift_mm": [
+          8.3,
+          2.6,
+          0.3
+        ],
+        "rotation_angle_deg": 9.51
+      },
+      "truth": {
+        "defect_cm3": 53.7
+      },
+      "baseline_no_registration": {
+        "defect": {
+          "dice": 0.3615,
+          "volume_cm3": 238.9,
+          "assd_mm": 36.367,
+          "hd95_mm": 92.141,
+          "max_mm": 103.706
+        }
+      },
+      "baseline_single_pass_rigid": {
+        "registration_error": {
+          "mean_mm": 0.31,
+          "max_mm": 0.56
+        },
+        "defect": {
+          "dice": 0.7415,
+          "volume_cm3": 88.56,
+          "assd_mm": 28.842,
+          "hd95_mm": 116.18,
+          "max_mm": 131.13
+        }
+      },
+      "method": {
+        "registration_error": {
+          "mean_mm": 0.05,
+          "max_mm": 0.08
+        },
+        "estimated": {
+          "rotation_deg": 9.52,
+          "translation_mm": [
+            8.38,
+            3.15,
+            0.05
+          ]
+        },
+        "intact_bone": {
+          "dice": 0.9789,
+          "assd_mm": 0.192,
+          "hd95_mm": 1.0,
+          "max_mm": 3.0
+        },
+        "defect": {
+          "dice": 0.9907,
+          "volume_cm3": 52.77,
+          "assd_mm": 0.07,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        },
+        "defect_components": 1,
+        "implant": {
+          "volume_cm3": 50.94,
+          "thickness": {
+            "p5_mm": 7.0,
+            "median_mm": 7.25,
+            "p95_mm": 7.49,
+            "fraction_below_min": 0.0
+          },
+          "vs_ideal_implant": {
+            "dice": 0.9905,
+            "volume_cm3": 50.94,
+            "reference_volume_cm3": 51.83,
+            "volume_diff_pct": -1.7,
+            "assd_mm": 0.071,
+            "hd95_mm": 1.0,
+            "max_mm": 1.414
+          },
+          "edge_gap_respected": true
+        }
+      },
+      "mirror": {
+        "defect": {
+          "dice": 0.9758,
+          "volume_cm3": 53.46,
+          "assd_mm": 0.19,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        },
+        "implant_vs_ideal": {
+          "dice": 0.9756,
+          "volume_cm3": 51.62,
+          "reference_volume_cm3": 51.83,
+          "volume_diff_pct": -0.4,
+          "assd_mm": 0.191,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        }
+      },
+      "runtime_s": 53.8
+    },
+    {
+      "motion": {
+        "rotation_deg": [
+          -0.1,
+          -5.0,
+          -29.3
+        ],
+        "shift_mm": [
+          -6.2,
+          3.8,
+          -6.0
+        ],
+        "rotation_angle_deg": 29.72
+      },
+      "truth": {
+        "defect_cm3": 53.69
+      },
+      "baseline_no_registration": {
+        "defect": {
+          "dice": 0.2579,
+          "volume_cm3": 279.18,
+          "assd_mm": 36.465,
+          "hd95_mm": 89.922,
+          "max_mm": 101.995
+        }
+      },
+      "baseline_single_pass_rigid": {
+        "registration_error": {
+          "mean_mm": 0.47,
+          "max_mm": 0.84
+        },
+        "defect": {
+          "dice": 0.792,
+          "volume_cm3": 79.39,
+          "assd_mm": 33.955,
+          "hd95_mm": 118.638,
+          "max_mm": 136.678
+        }
+      },
+      "method": {
+        "registration_error": {
+          "mean_mm": 0.06,
+          "max_mm": 0.11
+        },
+        "estimated": {
+          "rotation_deg": 29.74,
+          "translation_mm": [
+            -4.29,
+            6.53,
+            -6.52
+          ]
+        },
+        "intact_bone": {
+          "dice": 0.9798,
+          "assd_mm": 0.181,
+          "hd95_mm": 1.0,
+          "max_mm": 3.162
+        },
+        "defect": {
+          "dice": 0.9905,
+          "volume_cm3": 52.74,
+          "assd_mm": 0.072,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        },
+        "defect_components": 1,
+        "implant": {
+          "volume_cm3": 50.91,
+          "thickness": {
+            "p5_mm": 7.0,
+            "median_mm": 7.25,
+            "p95_mm": 7.49,
+            "fraction_below_min": 0.0
+          },
+          "vs_ideal_implant": {
+            "dice": 0.9904,
+            "volume_cm3": 50.91,
+            "reference_volume_cm3": 51.82,
+            "volume_diff_pct": -1.8,
+            "assd_mm": 0.072,
+            "hd95_mm": 1.0,
+            "max_mm": 1.414
+          },
+          "edge_gap_respected": true
+        }
+      },
+      "mirror": {
+        "defect": {
+          "dice": 0.9757,
+          "volume_cm3": 53.36,
+          "assd_mm": 0.192,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        },
+        "implant_vs_ideal": {
+          "dice": 0.9754,
+          "volume_cm3": 51.51,
+          "reference_volume_cm3": 51.82,
+          "volume_diff_pct": -0.6,
+          "assd_mm": 0.193,
+          "hd95_mm": 1.0,
+          "max_mm": 1.414
+        }
+      },
+      "runtime_s": 55.4
+    }
+  ]
+}

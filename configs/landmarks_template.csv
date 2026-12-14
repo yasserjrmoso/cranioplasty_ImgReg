@@ -1,0 +1,4 @@
+name,pre_x,pre_y,pre_z,post_x,post_y,post_z
+# Paired anatomical landmarks in scanner (LPS) mm, e.g. picked in 3D Slicer (Slicer shows RAS: negate x and y).
+# pre_* = point in the pre-op scan, post_* = the same anatomical point in the post-op scan.
+# Use points away from the defect: nasion, external occipital protuberance, both porions, dorsum sellae.
