@@ -632,13 +632,36 @@ head-to-head comparison with learning-based methods on shared data; the literatu
 fixation plates are only handled by thresholding. The implant geometry has not been
 manufactured or assessed by surgeons, and the software is not a certified medical device.
 
-\paragraph{Future work.} Planned next steps are: validation on further pre-/post-operative
-pairs; a head-to-head evaluation of the mirror variant on the public SkullBreak/SkullFix
-benchmarks~\cite{kodym2021skullbreak}, which need no pre-operative scan and would allow a direct
-comparison with learning-based methods; a surface-level fit of the scanned bone flap into the detected defect, which is already
-implemented in the code; landmark-based registration error; and, building on the defect mask,
-whole-flap HU analysis to apply the necrosis thresholds of~\cite{kubon2024} to every voxel of the
-re-implanted flap instead of to six points.
+\paragraph{Future work.} We plan four directions.
+\begin{enumerate}
+  \item \emph{Clinical accuracy.} The main open question is accuracy on real patients. We will
+        process further pre-/post-operative pairs and measure the detected defect against independent
+        references: a surface-level fit of separately scanned bone flaps into the defect (already
+        implemented), paired anatomical landmarks, and expert segmentations.
+  \item \emph{Head-to-head comparison with published methods.} The comparison in
+        \cref{tab:related} is taken from the literature and is indicative only. We will run the mirror
+        variant on the public SkullBreak/SkullFix benchmarks~\cite{kodym2021skullbreak}, which need no
+        pre-operative scan, to compare it directly with learning-based
+        methods~\cite{li2020baseline,wodzinski2022}. Conversely, our pre-/post-operative pairs provide
+        something these benchmarks lack: a \emph{real} defect with the patient's own pre-operative skull
+        as ground truth. On these pairs we will evaluate post-operative-only methods (mirroring with
+        surface fitting~\cite{chen2017mirror}, statistical shape models~\cite{fuessinger2018ssm,li2022ssm}
+        and deep-learning shape completion) against the same reference. This tests on clinical
+        anatomy whether avoiding the shape estimate, as our pre-operative approach does, translates into
+        a more accurate implant.
+  \item \emph{Adapting a foundation model to our data.} Many patients have no pre-operative CT. We
+        will therefore fine-tune a pretrained 3D radiology foundation model, such as
+        nnFoundation~\cite{harsy2026nnfoundation} (pretrained on $2.1$ million CT, MRI and PET volumes), to
+        predict the defect and the implant from the post-operative scan alone. Our registration pipeline
+        can supply the training labels automatically. Every pre-/post-operative pair yields a defect mask
+        and an implant derived from the patient's own anatomy, without manual annotation. A
+        foundation model is a better starting point for the small clinical data sets available here
+        than training from scratch. Its predictions can then be benchmarked against the pre-operative
+        reference and against the mirror and shape-completion methods above.
+  \item \emph{Whole-flap density analysis.} Building on the defect mask, we will register the
+        re-implanted flap in follow-up scans and evaluate its HU over every voxel, rather than at six
+        points. This allows the necrosis thresholds of~\cite{kubon2024} to be applied to the whole flap.
+\end{enumerate}
 
 % ===========================================================================
 \section{Conclusion}
