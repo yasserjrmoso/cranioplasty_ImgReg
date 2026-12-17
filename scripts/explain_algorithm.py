@@ -388,11 +388,11 @@ def fig_mirror(a, cfg):
     title(axs[2], "c · Register the flip onto the original",
           "Rigid alignment = finding the mid-sagittal\nplane. magenta = own bone, green = mirror")
     show_ct(axs[3], axl(a["reg_ct"], k), "lower")
-    overlay(axs[3], axl(a["mirror"], k), (MAGENTA, 0.75), "lower")
+    overlay(axs[3], axl(a["mirror_defect"], k), (MAGENTA, 0.75), "lower")
     contour(axs[3], axl(a["truth"], k), YELLOW, "lower", lw=1.5, ls="dashed")
-    d = metrics.dice(a["mirror"], a["truth"])
+    d = metrics.dice(a["mirror_defect"], a["truth"])
     title(axs[3], "d · Mirror bone minus own bone",
-          f"= reconstruction of the missing side\n(dashed = truth, defect Dice {d:.2f})")
+          f"= reconstruction of the missing side\n(dashed = truth, defect Dice {d:.3f})")
     fig.suptitle("Step 5 · Mirror (symmetry) reconstruction – fallback when no pre-op CT exists",
                  fontsize=14, fontweight="bold", color=INK, x=0.01, ha="left")
     fig.tight_layout()

@@ -10,7 +10,7 @@ Design from Pre- and Post-operative CT*
 | `figures/` | All figures (synthetic phantom only, no patient images) |
 | `make_figures.py` | Regenerates `figures/` from the code (`python paper/make_figures.py`) |
 | `build_arxiv.sh` | Compiles `main.pdf` and builds `arxiv_submission.tar.gz` |
-| `abstract_arxiv.txt` | Plain-text abstract for the arXiv form (1755 / 1920 characters) |
+| `abstract_arxiv.txt` | Plain-text abstract for the arXiv form (1840 / 1920 characters) |
 | `main.pdf` | Compiled paper |
 
 ## Rebuild
@@ -33,9 +33,7 @@ any change to the references.
    measurements only, all figures synthetic). Add an approval reference if your institution
    requires one.
 3. **Acknowledgements.** Removed.
-4. **Code link.** The paper points to `https://github.com/yasserjrmoso/cranioplasty_ImgReg`.
-   Make sure the repository is public, and consider tagging the version used (e.g. `v1.0`).
-5. **Check the facts once more:** the clinical-case description (§3.2) and the bone-flap
+4. **Check the facts once more:** the clinical-case description (§3.2) and the bone-flap
    caveat (it is used only as a volume reference because its pairing could not be confirmed from
    metadata).
 
@@ -45,12 +43,12 @@ Then run `./build_arxiv.sh` again.
 
 | Field | Suggested value |
 |---|---|
-| Authors | Mouhammed Soliman, Oguzhan Kürtül, Paul Naser, Klaus Maier-Hein, Maximilian Fischer |
+| Authors | Mouhammed Soliman, Oguzhan Kürtül, Paul Vincent Naser, Klaus H. Maier-Hein, Maximilian Fischer |
 | Title | Registration-Based Detection of Craniectomy Defects and Patient-Specific Cranioplasty Implant Design from Pre- and Post-operative CT |
 | Abstract | contents of `abstract_arxiv.txt` |
 | Primary category | `eess.IV` (Image and Video Processing) |
 | Cross-lists | `cs.CV` (Computer Vision), optionally `physics.med-ph` |
-| Comments | `14 pages, 8 figures, 4 tables. Code: https://github.com/yasserjrmoso/cranioplasty_ImgReg` |
+| Comments | `14 pages, 8 figures, 4 tables.` |
 | License | your choice, e.g. CC BY 4.0 (most permissive) or the arXiv non-exclusive licence |
 | Upload | `arxiv_submission.tar.gz` |
 

@@ -271,7 +271,7 @@ def run(cfg, rot, shift, work, seed=0, ablation=True, make_meshes=True):
         imaging.save_nifti(dmask, pre, os.path.join(work, "defect_mask.nii.gz"))
     res["runtime_s"] = round(time.time() - t0, 1)
     arrays = dict(pre_ct=pre_ct, post_ct=post_ct, reg_ct=reg_ct, truth=truth, defect=dmask,
-                  implant=imp, mirror=mimp, reg_bone=reg_bone, pre=pre, tx=tx, post=post,
+                  implant=imp, mirror=mimp, mirror_defect=mmask, reg_bone=reg_bone, pre=pre, tx=tx, post=post,
                   pre_bone=pre_bone, post_bone=post_bone, pre_head=pre_head, post_head=post_head,
                   pre_fov=pre_fov, post_fov=post_fov, valid=valid, reg_head=reg_head, work=work)
     return res, arrays

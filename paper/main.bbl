@@ -1,4 +1,4 @@
-\begin{thebibliography}{22}
+\begin{thebibliography}{24}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -65,6 +65,17 @@ Marc~Anton Fuessinger et~al.
 \newblock \emph{International Journal of Computer Assisted Radiology and
   Surgery}, 13\penalty0 (4):\penalty0 519--529, 2018.
 \newblock \doi{10.1007/s11548-017-1674-6}.
+
+\bibitem[P{\"o}ppe et~al.(2022)P{\"o}ppe, Spendel, Schwartz, Winkler, and
+  Wittig]{poppe2022springform}
+Johannes~P. P{\"o}ppe, Mathias Spendel, Christoph Schwartz, Peter~A. Winkler,
+  and J{\"o}rn Wittig.
+\newblock The ``springform'' technique in cranioplasty: custom made
+  {3D}-printed templates for intraoperative modelling of polymethylmethacrylate
+  cranial implants.
+\newblock \emph{Acta Neurochirurgica}, 164\penalty0 (3):\penalty0 679--688,
+  2022.
+\newblock \doi{10.1007/s00701-021-05077-7}.
 
 \bibitem[Li et~al.(2022)]{li2022ssm}
 Jianning Li et~al.
@@ -176,5 +187,10 @@ C.~Bane Sullivan and Alexander~A. Kaszynski.
 \newblock \emph{Journal of Open Source Software}, 4\penalty0 (37):\penalty0
   1450, 2019.
 \newblock \doi{10.21105/joss.01450}.
+
+\bibitem[Harsy et~al.(2026)Harsy, others, and
+  Maier-Hein]{harsy2026nnfoundation}
+Constantin~Ulrich Harsy, others, and Klaus~H. Maier-Hein.
+\newblock {nnFoundation}: {3D} foundation models for radiology, 2026.
 
 \end{thebibliography}
