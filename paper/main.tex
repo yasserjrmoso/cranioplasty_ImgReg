@@ -31,8 +31,8 @@
 Patient-Specific Cranioplasty Implant Design from\\ Pre- and Post-operative CT}
 
 \author{%
-  Mouhammed Soliman$^{1,*}$ \quad Oguzhan K\"urt\"ul$^{2}$ \quad Paul Naser$^{3}$\\
-  Klaus Maier-Hein$^{4}$ \quad Maximilian Fischer$^{4}$\\[4pt]
+  Mouhammed Soliman$^{1,*}$ \quad Oguzhan K\"urt\"ul$^{2}$ \quad Paul Vincent Naser$^{3}$\\
+  Klaus H. Maier-Hein$^{4}$ \quad Maximilian Fischer$^{4}$\\[4pt]
   {\small $^{1}$Saarland University, Saarbr\"ucken, Germany}\\
   {\small $^{2}$Heidelberg University, Heidelberg, Germany}\\
   {\small $^{3}$Department of Neurosurgery, Heidelberg University Hospital, Heidelberg, Germany}\\
@@ -40,7 +40,7 @@ Patient-Specific Cranioplasty Implant Design from\\ Pre- and Post-operative CT}
   {\small Heidelberg, Germany}\\[6pt]
   {\footnotesize $^{*}$Corresponding author: M.~Soliman, \texttt{moso00001@stud.uni-saarland.de}}\\
   {\footnotesize O.~K\"urt\"ul, \texttt{oguzhan.kuertuel@stud.uni-heidelberg.de}}\\
-  {\footnotesize K.~Maier-Hein, \texttt{k.maier-hein@dkfz-heidelberg.de}}\\
+  {\footnotesize K.~H.~Maier-Hein, \texttt{k.maier-hein@dkfz-heidelberg.de}}\\
   {\footnotesize M.~Fischer, \texttt{maximilian.fischer@dkfz-heidelberg.de}}
 }
 
@@ -55,9 +55,10 @@ by the patient's own stored bone flap or by a patient-specific implant. Both rou
 accurate three-dimensional description of the defect. Designing the implant depends on it, and
 so does assessing the bone flap over its whole volume rather than at a few hand-picked
 points. Many patients already have a computed tomography (CT) scan from before surgery, in which
-the skull is intact. We present a fully automatic pipeline that compares this pre-operative scan
-with the post-operative scan to recover the removed bone, and converts it into a manufacturable
-implant. The pipeline (i) corrects gantry tilt and removes the scanner headrest, (ii) aligns the
+the skull is intact. We present an automatic, training-free pipeline that recovers the craniectomy
+defect from paired pre- and post-operative CT and converts it into a watertight implant model,
+with quantitative verification on a phantom and a feasibility demonstration in one clinical case.
+The pipeline (i) corrects gantry tilt and removes the scanner headrest, (ii) aligns the
 two scans with a rigid registration that is initialised by a global rotation search and refined
 with the defect masked out, (iii) extracts the defect by morphologically cleaned subtraction, and
 (iv) applies implant design rules (edge clearance, single piece, minimum thickness) before
@@ -66,7 +67,8 @@ needs only the post-operative scan serves as a cross-check and as a fallback. On
 phantom with known ground truth and seven simulated head motions of $5$--$30^\circ$, the defect was
 recovered with a Dice coefficient of $0.991$ in every case, a registration error of at most
 $0.2\mm$, and a 95th-percentile Hausdorff distance equal to the $1\mm$ grid resolution. Baselines
-without registration or without head masking reached $0.34$ and $0.74$. On a clinical
+without registration, or with a single rigid pass but without head masking and component selection,
+reached $0.34$ and $0.74$. On a clinical
 pre-/post-operative CT pair with a $29.8^\circ$ head rotation, intact-bone overlap after
 registration was $0.966$ (95th-percentile surface distance $0.5\mm$). The pipeline produced a
 single $71.8\cmc$ defect and a watertight $68.7\cmc$ implant, whereas an earlier deformable
@@ -106,18 +108,25 @@ data~\cite{li2020baseline,wodzinski2022}. Mirroring and statistical shape models
 alternatives~\cite{chen2017mirror,fuessinger2018ssm} (\cref{sec:related}). Here we exploit a
 different and often available source of information: a CT acquired \emph{before} the
 craniectomy, for example during the initial emergency work-up. In this scan the patient's own
-intact skull is visible. After the pre- and post-operative scans are aligned, the defect is simply
+intact skull is visible. Using it as the design reference is not new in itself: P\"oppe et
+al.~\cite{poppe2022springform} fused pre- and post-craniectomy CT to design moulding templates for
+$16$ implants in $14$ patients, using semi-automatic segmentation and interactive modelling in
+commercial software. What we address is the automation of this step and its quantitative
+verification. After the pre- and post-operative scans are aligned, the defect is simply
 the bone that was there before and is gone now. In practice this subtraction is complicated by
 large differences in head position, gantry tilt, different fields of view, the scanner headrest,
 post-operative soft-tissue changes and sub-millimetre misalignment. A naive implementation
 therefore produces a defect that is dominated by artefacts (\cref{sec:results-clinical}).
 
 \paragraph{Contributions.}
+We present an automatic, training-free pipeline that recovers the craniectomy defect from paired
+pre- and post-operative CT and converts it into a watertight implant model, with quantitative
+verification on a phantom and a feasibility demonstration in one clinical case. Specifically:
 \begin{itemize}
-  \item A complete, fully automatic pipeline from two DICOM series to a manufacturable,
-        watertight implant mesh in scanner coordinates, including exact gantry-tilt correction and
-        headrest removal (\cref{sec:methods}).
-  \item A robust rigid registration for skulls with large defects. A global rotation search on
+  \item A complete pipeline from two DICOM series to a watertight implant mesh in scanner
+        coordinates, without manual segmentation or training data, including gantry-tilt correction
+        and headrest removal (\cref{sec:methods}).
+  \item A rigid registration designed for skulls with large defects. A global rotation search on
         coarse bone masks initialises mutual-information registration, and a second pass masks
         out the provisional defect.
   \item A morphological defect extraction (tolerance, opening, geodesic re-growth) that removes
@@ -125,8 +134,8 @@ therefore produces a defect that is dominated by artefacts (\cref{sec:results-cl
         implant design rules.
   \item A synthetic CT head phantom with known ground truth that makes every stage measurable,
         together with ablations and a robustness study (\cref{sec:results-synthetic}).
-  \item An evaluation on a clinical case, compared with an earlier deformable-registration
-        approach (\cref{sec:results-clinical}).
+  \item A feasibility demonstration on one clinical case, compared with our earlier
+        deformable-registration approach (\cref{sec:results-clinical}).
 \end{itemize}
 
 % ===========================================================================
@@ -164,8 +173,13 @@ plausible skull rather than the patient's own anatomy.
 
 \paragraph{Pre-operative-scan registration (this work).} When a CT from before the craniectomy
 exists, the missing shape does not have to be estimated: it can be read off the patient's own
-intact skull. This setting has received far less attention than shape completion. Here we
-describe a complete pipeline from such scan pairs to a manufacturable implant, and evaluate it.
+intact skull. P\"oppe et al.~\cite{poppe2022springform} demonstrated the clinical value of this idea.
+They fused the two scans in commercial planning software, segmented the bone semi-automatically, and
+cut a mould and a defect ring interactively from the two skull models. These 3D-printed templates
+were used to mould $16$ implants in $14$ patients, all of which were reported to fit well. Accuracy
+was not quantified by overlap or surface distance. Our work is complementary: we extract the defect
+and generate the implant model automatically, and we measure the accuracy of the individual steps on
+a phantom with known ground truth. Unlike theirs, our implants have not been used clinically.
 
 \begin{table}[t]
   \centering
@@ -189,6 +203,8 @@ describe a complete pipeline from such scan pairs to a manufacturable implant, a
       DSC $0.856$, HD $5.18\mm$ (SkullFix test) \\
     Deep learning, AutoImplant 2021 winner~\cite{wodzinski2022} & post-op skull mask & SkullBreak, SkullFix, augmentation & simulated + real &
       DSC $0.89$/HD95 $1.60\mm$ (SkullBreak); $0.93$/$1.47\mm$ (SkullFix); $0.63$/$6.32\mm$ (11 real defects vs.\ expert implant) \\
+    Pre-op CT fusion, 3D-printed templates~\cite{poppe2022springform} & pre- \emph{and} post-op CT, user interaction & none &
+      uni- and bilateral & clinical fit reported as good (16 implants, 14 patients); no overlap or distance metrics \\
     \midrule
     \textbf{Ours, mirror variant} & post-op CT & none & unilateral &
       DSC $0.975$, HD95 $1.0\mm$ (phantom, 7 motions); $0.78$/$3.2\mm$ vs.\ our pre-op-based implant (1 clinical case) \\
@@ -219,7 +235,8 @@ mirroring when one does not.
 \label{sec:methods}
 
 \Cref{fig:overview} summarises the pipeline. The inputs are a pre-operative CT
-$I_\mathrm{pre}$ and a post-operative CT $I_\mathrm{post}$. All operations use physical units.
+$I_\mathrm{pre}$ and a post-operative CT $I_\mathrm{post}$. Once the two CT series are specified, the
+pipeline runs without manual segmentation, landmarks or alignment. All operations use physical units.
 Morphological operators with radius $r$ are implemented exactly through Euclidean distance
 transforms~\cite{maurer2003edt}: dilation $\dil_r(X)=\{x:\operatorname{dist}(x,X)\le r\}$, erosion
 $\ero_r$, opening $\gamma_r=\dil_r\circ\ero_r$ and closing $\varphi_r=\ero_r\circ\dil_r$.
@@ -319,8 +336,8 @@ longer pull the alignment.
   \centering
   \includegraphics[width=0.78\textwidth]{figures/02_rotation_search.png}
   \caption{Global rotation search: bone overlap as a function of two of the three rotation angles
-  (third fixed at its optimum) for the phantom with a $27.4^\circ$ head motion. The search selects
-  the basin around the true rotation (star) independently of the starting position (circle).}
+  (third fixed at its optimum) for the phantom with a $27.4^\circ$ head motion. The search finds the
+  optimum (star) near the true rotation, although the scans start far from it (circle).}
   \label{fig:rotsearch}
 \end{figure}
 
@@ -330,7 +347,9 @@ longer pull the alignment.
   \caption{Registration stages on the phantom (top: coronal, bottom: axial). Magenta:
   pre-operative bone only; green: post-operative bone only; white: overlap. The magenta-only arc on
   the image left (patient's right) is the removed flap. Intact-bone Dice rises from $0.33$ (as
-  acquired) to $0.91$ after the rotation search and $0.97$ after rigid refinement.}
+  acquired) to $0.91$ after the rotation search and $0.97$ after rigid refinement, before and after defect masking. These
+  values are computed on the transformed bone masks outside the true defect, so they differ slightly from
+  \cref{tab:synthetic}.}
   \label{fig:registration}
 \end{figure}
 
@@ -357,7 +376,7 @@ kept as the defect $D$. All components are reported for quality control.
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/03_defect_extraction.png}
-  \caption{Defect extraction (coronal crop). (a)~Plain subtraction: $1513$ connected pieces.
+  \caption{Defect extraction (coronal crop). (a)~Plain subtraction: more than $1500$ connected pieces.
   (b)~Subtraction after dilating post-operative bone by $1\mm$. (c)~Opening. (d)~Re-growth into
   pre-operative-only bone. (e)~Largest component (red) against the ground truth (dashed yellow),
   Dice $0.991$.}
@@ -374,7 +393,7 @@ $I_0 = D\setminus\dil_g(B_\mathrm{post})$, so that the implant can be inserted.
 \emph{Minimum thickness:} local thickness is evaluated on the medial ridge $R$ of the implant,
 i.e.\ the voxels at which the Euclidean distance transform $E$ attains its $3\times3\times3$ local
 maximum, as $t(\mathbf{x})=2E(\mathbf{x})-h$ with voxel size $h$. Ridge points with
-$t<t_\mathrm{min}=2\mm$ that lie more than $3\mm$ from the skull edge are dilated by
+$t<t_\mathrm{min}=2\mm$ that lie more than $3\mm$ from the clearance zone are dilated by
 $t_\mathrm{min}/2$, without entering the clearance zone. Near the edge the implant necessarily
 tapers, so ridge points there are not scored.
 
@@ -601,9 +620,10 @@ check.
 \section{Discussion}
 \label{sec:discussion}
 
-Pre-operative CT is a natural but under-used source of patient-specific shape information for
-cranioplasty. Our results show that, once a few practical obstacles are handled, a simple
-subtraction becomes a reliable defect detector. The relevant obstacles are large head motion,
+Pre-operative CT is a natural source of patient-specific shape information for cranioplasty, and its
+clinical use has been demonstrated with interactive planning~\cite{poppe2022springform}. Our results
+indicate that the defect can also be extracted automatically: once a few practical obstacles are
+handled, a simple subtraction recovers it accurately on a phantom and plausibly in one clinical case. The relevant obstacles are large head motion,
 gantry tilt, the headrest, the field of view, sub-millimetre misalignment and the defect itself
 biasing the registration. Unlike learning-based shape completion~\cite{li2021autoimplant,wodzinski2022}, the
 approach needs no training data. Because it reproduces the patient's own pre-operative anatomy
@@ -619,7 +639,7 @@ Masking the defect in the second registration pass changed little on the phantom
 post-operative soft tissue does not deform. It is intended for real scans with swelling or a
 sunken scalp.
 
-\paragraph{Limitations.} The clinical evaluation is a single case, and its ground truth is
+\paragraph{Limitations.} This work establishes technical feasibility, not clinical accuracy. The clinical evaluation is a single case, and its ground truth is
 indirect: intact-bone overlap, net bone loss and a separately scanned flap whose pairing could not
 be confirmed from metadata. The phantom is idealised: it has a smooth skull, no sutures, no metal
 and no post-operative soft-tissue changes. Its high scores should therefore be read as a
@@ -633,8 +653,9 @@ manufactured or assessed by surgeons, and the software is not a certified medica
 
 \paragraph{Future work.} We plan four directions.
 \begin{enumerate}
-  \item \emph{Clinical accuracy.} The main open question is accuracy on real patients. We will
-        process further pre-/post-operative pairs and measure the detected defect against independent
+  \item \emph{Clinical accuracy.} The main open question is accuracy on real patients. A clinical
+        validation is in preparation with our clinical partner, and its results will be reported
+        separately. We will process further pre-/post-operative pairs and measure the detected defect against independent
         references: a surface-level fit of separately scanned bone flaps into the defect (already
         implemented), paired anatomical landmarks, and expert segmentations.
   \item \emph{Head-to-head comparison with published methods.} The comparison in
@@ -665,12 +686,13 @@ manufactured or assessed by surgeons, and the software is not a certified medica
 % ===========================================================================
 \section{Conclusion}
 
-We presented an automatic, registration-based pipeline that turns a patient's pre- and
-post-operative head CT into a cleaned 3D defect and a watertight, rule-compliant cranioplasty
-implant in scanner coordinates. A symmetry-based reconstruction serves as cross-check and fallback.
+We presented an automatic, training-free pipeline that recovers the craniectomy defect from paired
+pre- and post-operative CT and converts it into a watertight implant model in scanner coordinates. A symmetry-based reconstruction serves as cross-check and fallback.
 On a synthetic phantom with known ground truth, the defect was recovered with Dice $0.991$ across
 head motions of up to $30^\circ$. On a clinical case, the pipeline produced a single plausible
-defect where an earlier deformable approach had overestimated it more than twofold.
+defect where our earlier deformable approach had produced one contaminated by artefacts. This
+demonstrates feasibility; clinical accuracy remains to be established on a larger patient cohort with
+independent references, in a validation that is in preparation with our clinical partner.
 
 % ===========================================================================
 \section*{Ethics statement}

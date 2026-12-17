@@ -10,7 +10,7 @@ Design from Pre- and Post-operative CT*
 | `figures/` | All figures (synthetic phantom only, no patient images) |
 | `make_figures.py` | Regenerates `figures/` from the code (`python paper/make_figures.py`) |
 | `build_arxiv.sh` | Compiles `main.pdf` and builds `arxiv_submission.tar.gz` |
-| `abstract_arxiv.txt` | Plain-text abstract for the arXiv form (1755 / 1920 characters) |
+| `abstract_arxiv.txt` | Plain-text abstract for the arXiv form (1840 / 1920 characters) |
 | `main.pdf` | Compiled paper |
 
 ## Rebuild
@@ -43,7 +43,7 @@ Then run `./build_arxiv.sh` again.
 
 | Field | Suggested value |
 |---|---|
-| Authors | Mouhammed Soliman, Oguzhan Kürtül, Paul Naser, Klaus Maier-Hein, Maximilian Fischer |
+| Authors | Mouhammed Soliman, Oguzhan Kürtül, Paul Vincent Naser, Klaus H. Maier-Hein, Maximilian Fischer |
 | Title | Registration-Based Detection of Craniectomy Defects and Patient-Specific Cranioplasty Implant Design from Pre- and Post-operative CT |
 | Abstract | contents of `abstract_arxiv.txt` |
 | Primary category | `eess.IV` (Image and Video Processing) |
